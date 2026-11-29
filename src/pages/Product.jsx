@@ -194,6 +194,11 @@ export default function Product({ slug, query }) {
         <div className="grid">{related.map((p) => <ProductCard key={p.id} product={p} />)}</div>
       </section>
 
+      <div className="sticky-atc">
+        <div><strong>{formatINR(product.price)}</strong><small className="muted">{size ? `${COLORS[color].name} · ${size}` : 'Select a size'}</small></div>
+        <button className="btn btn-primary" onClick={add}>Add to Cart</button>
+      </div>
+
       <SizeGuideModal open={guide} onClose={() => setGuide(false)} selectedSize={size} />
     </div>
   );
