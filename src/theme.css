@@ -240,3 +240,11 @@ input, select, textarea { font-size: 16px; }
   .btn { padding: 0 22px; }
   .sticky-atc .btn { min-width: 130px; }
 }
+
+/* Fabric section: keep the inset photo inside the image on every width */
+.craft { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .craft { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.craft-media { width: 100%; max-width: 100%; }
+.craft-chip { right: 16px; bottom: 16px; left: auto; width: clamp(92px, 26%, 190px); max-width: calc(100% - 32px); }
+.craft-chip .pimg { position: absolute; inset: 0; }
+.values + .craft { margin-top: 40px; }
