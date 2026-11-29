@@ -1,0 +1,31 @@
+import { useRoute } from './router.jsx';
+import Header from './components/Header.jsx';
+import Footer from './components/Footer.jsx';
+import CartDrawer from './components/CartDrawer.jsx';
+import Home from './pages/Home.jsx';
+import Shop from './pages/Shop.jsx';
+import Product from './pages/Product.jsx';
+import Fabric from './pages/Fabric.jsx';
+import { useCart } from './context/CartContext.jsx';
+
+export default function App() {
+  const { path, query } = useRoute();
+  const { toast } = useCart();
+
+  let page;
+  if (path === '/') page = <Home />;
+  else if (path === '/shop') page = <Shop query={query} />;
+  else if (path === '/fabric') page = <Fabric />;
+  else if (path.startsWith('/product/')) page = <Product key={path} slug={path.slice(9)} query={query} />;
+  else page = <Home />;
+
+  return (
+    <>
+      <Header path={path} />
+      <main>{page}</main>
+      <Footer />
+      <CartDrawer />
+      <div className={`toast ${toast ? 'on' : ''}`} role="status" aria-live="polite">{toast}</div>
+    </>
+  );
+}
