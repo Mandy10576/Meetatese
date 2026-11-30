@@ -81,7 +81,7 @@ export default function CartDrawer() {
         {lines.length > 0 && (
           <div className="drawer-foot">
             <form className="code-form" onSubmit={submit}>
-              <input value={input} onChange={(e) => { setInput(e.target.value); setMsg(null); }} placeholder="Discount code (try LINEN10)" aria-label="Discount code" />
+              <input value={input} onChange={(e) => { setInput(e.target.value); setMsg(null); }} placeholder="Discount code" aria-label="Discount code" />
               <button type="submit" className="btn btn-outline">Apply</button>
             </form>
             {msg && <p className={`form-msg ${msg.ok ? 'ok' : 'err'}`}>{msg.msg}</p>}

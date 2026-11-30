@@ -1,0 +1,39 @@
+/* Sign-in, account and staff screens (linen theme). */
+.auth { display: grid; justify-items: center; padding-block: 48px 160px; min-height: 60vh; }
+.auth-card { width: 100%; max-width: 440px; background: var(--paper); border: 1px solid var(--border); border-radius: var(--r); padding: 32px 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
+@media (min-width: 640px) { .auth-card { padding: 44px 40px; } }
+.auth-card h1 { font-size: clamp(32px, 6vw, 42px); text-align: center; overflow-wrap: anywhere; }
+.auth-card > .muted { text-align: center; }
+.auth-card form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 8px; }
+.auth-status { justify-items: center; text-align: center; }
+.auth-foot { text-align: center; font-size: 14px; border-top: 1px solid var(--border); padding-top: 16px; margin-top: 6px; }
+.auth-foot a, .auth-forgot { text-decoration: underline; text-underline-offset: 3px; }
+.auth-foot a { display: inline-block; padding-block: 6px; }
+.auth-forgot { justify-self: end; font-size: 13px; color: var(--muted); padding-block: 6px; margin-top: -8px; }
+
+.field { display: grid; gap: 6px; }
+.field label { font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.field-box { display: flex; border: 1px solid var(--border); background: var(--bg); border-radius: var(--r); }
+.field-box:focus-within { border-color: var(--text); }
+.field input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 0; background: transparent; outline: none; }
+.field-toggle { padding: 0 14px; min-width: 64px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.field-msg { font-size: 12.5px; color: var(--muted); }
+.field.invalid .field-box { border-color: var(--clay); }
+.field.invalid .field-msg { color: #8A4527; }
+
+.alert { font-size: 13.5px; padding: 12px 14px; border-radius: var(--r); border: 1px solid; overflow-wrap: anywhere; }
+.alert-ok { background: #E9EDE0; border-color: #C3CBB2; color: #2F3729; }
+.alert-err { background: #F6E6DD; border-color: #DEBCA9; color: #7A3A1E; }
+.auth-card .link-btn { justify-self: center; }
+
+.account-email { overflow-wrap: anywhere; }
+.account-actions { display: grid; gap: 10px; border-top: 1px solid var(--border); padding-top: 18px; margin-top: 8px; }
+.role-tag { justify-self: center; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; background: var(--cta); color: #fff; padding: 5px 12px; border-radius: var(--r); }
+.account-link.signed-in::after { content: ''; position: absolute; top: 10px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--clay); }
+@media (max-width: 899px) { .account-link.hide-sm { display: none; } }
+
+.spinner { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border); border-top-color: var(--cta); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Password box stays inside the card on narrow phones */
+.field { grid-template-columns: minmax(0, 1fr); }

@@ -3,6 +3,7 @@ import ProductImage from '../components/ProductImage.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { Craft, Reviews, ValueBar } from '../components/Sections.jsx';
 import { products } from '../data/products.js';
+import { PromiseBanner } from '../components/Promise.jsx';
 
 // Drop a real photograph URL here to replace the illustrated hero.
 const HERO_IMAGE = null;
@@ -14,8 +15,9 @@ export default function Home() {
       <section className="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <h1 className="serif">Find linen that matches your ease</h1>
-            <p>Pure European flax, cut loose and finished by hand. Shirts that breathe through the heat and look better with every wash.</p>
+            <p className="eyebrow">100% Pure European Flax</p>
+            <h1 className="serif">Purely made.<br /><em>Naturally at ease.</em></h1>
+            <p>Unblended linen, pure cotton threads and mother-of-pearl buttons. Nothing synthetic, nothing hidden — just shirts that breathe effortlessly and soften with time.</p>
             <Link to="/shop" className="btn btn-primary btn-pill hero-cta">Explore the Linen Collection</Link>
             <dl className="stats">
               <div><dt>100%</dt><dd>European Flax</dd></div>
@@ -33,8 +35,6 @@ export default function Home() {
                 <div className="hero-shirt s3"><ProductImage color="navy" collar="Mandarin" /></div>
               </>
             )}
-            <svg className="sparkle sp1" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0C52 30 70 48 100 50 70 52 52 70 50 100 48 70 30 52 0 50 30 48 48 30 50 0Z" /></svg>
-            <svg className="sparkle sp2" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0C52 30 70 48 100 50 70 52 52 70 50 100 48 70 30 52 0 50 30 48 48 30 50 0Z" /></svg>
           </div>
         </div>
       </section>
@@ -51,7 +51,16 @@ export default function Home() {
         <div className="center"><Link to="/shop" className="btn btn-outline">View All Shirts</Link></div>
       </section>
 
+      <section className="ethos">
+        <div className="wrap ethos-in">
+          <p className="eyebrow">The Philosophy of Ease</p>
+          <p className="serif ethos-quote">“When what you wear is pure, and how you live is right, you are always in your element.”</p>
+          <Link to="/about" className="link-arrow">Read our story <span aria-hidden="true">→</span></Link>
+        </div>
+      </section>
+
       <Craft />
+      <PromiseBanner />
       <Reviews />
     </>
   );

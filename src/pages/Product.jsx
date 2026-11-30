@@ -8,6 +8,8 @@ import SizeGuideModal from '../components/SizeGuideModal.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { Icon, Stars } from '../components/Icons.jsx';
 import { useCart } from '../context/CartContext.jsx';
+import { POLICY } from '../data/policy.js';
+import { PromiseSeal } from '../components/Promise.jsx';
 
 function ZoomTile({ children, label }) {
   const [zoom, setZoom] = useState(false);
@@ -150,17 +152,19 @@ export default function Product({ slug, query }) {
             <form className="pin" onSubmit={checkPin}>
               <label htmlFor="pin"><Icon name="truck" size={18} /> Check delivery</label>
               <div>
-                <input id="pin" inputMode="numeric" maxLength={6} value={pin} onChange={(e) => { setPin(e.target.value.replace(/\D/g, '')); setDelivery(null); }} placeholder="Enter 6-digit pincode" />
+                <input id="pin" inputMode="numeric" maxLength={6} value={pin} onChange={(e) => { setPin(e.target.value.replace(/\D/g, '')); setDelivery(null); }} placeholder="6-digit pincode" />
                 <button className="btn btn-outline" type="submit">Check</button>
               </div>
               {delivery && <p className={`form-msg ${delivery.ok ? 'ok' : 'err'}`}>{delivery.text}</p>}
             </form>
 
             <ul className="trust">
-              <li><Icon name="swap" size={22} /><span>Easy 7-Day<br />Size Exchange</span></li>
+              <li><Icon name="swap" size={22} /><Link to="/returns">Easy {POLICY.windowDays}-Day<br />Size Exchange</Link></li>
               <li><Icon name="cash" size={22} /><span>Cash on Delivery<br />Available</span></li>
               <li><Icon name="lock" size={22} /><span>Secure UPI /<br />Card Checkout</span></li>
             </ul>
+
+            <PromiseSeal />
 
             <Accordion items={[
               { title: 'Fabric & Specifications', content: (

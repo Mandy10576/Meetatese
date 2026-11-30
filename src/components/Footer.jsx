@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from '../router.jsx';
 import { PayIcon } from './Icons.jsx';
+import Logo from './Logo.jsx';
 import { useCart } from '../context/CartContext.jsx';
 
 export default function Footer() {
@@ -26,7 +27,7 @@ export default function Footer() {
         </div>
       </div></div>
       <div className="wrap footer-grid">
-        <div className="brand-col"><span className="logo">MEET AT EASE</span><p className="muted">Pure linen shirts for the way the day moves. Woven from 100% European flax.</p></div>
+        <div className="brand-col"><span className="footer-logo" role="img" aria-label="Meet at Ease"><Logo stacked /></span><p className="muted">Pure linen and natural fibres, made without compromise. <em>Meet</em> — a true companion.</p><p className="signoff">Purely Made. Naturally At Ease.</p></div>
         <div>
           <h4>Shop</h4>
           <ul>
@@ -35,13 +36,14 @@ export default function Footer() {
             <li><Link to="/shop?collar=Mandarin">Mandarin Collar</Link></li>
             <li><Link to="/shop?collar=Classic Spread">Classic Collar</Link></li>
             <li><Link to="/fabric">Our Fabric</Link></li>
+            <li><Link to="/about">Our Story</Link></li>
           </ul>
         </div>
         <div>
           <h4>Customer Care</h4>
           <ul>
             {['Track Order', 'Size Exchange & Returns', 'Shipping Policy', 'Privacy Policy', 'Terms of Service'].map((l) => (
-              <li key={l}><a href="#/" onClick={soon}>{l}</a></li>
+              <li key={l}>{l === 'Size Exchange & Returns' ? <Link to="/returns">{l}</Link> : <a href="#/" onClick={soon}>{l}</a>}</li>
             ))}
           </ul>
         </div>

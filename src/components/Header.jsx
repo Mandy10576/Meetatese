@@ -4,6 +4,8 @@ import { Icon } from './Icons.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { formatINR, products } from '../data/products.js';
 import ProductImage from './ProductImage.jsx';
+import Logo from './Logo.jsx';
+import { useAuth } from '../features/auth/AuthContext.tsx';
 import { useScrollLock } from '../hooks.js';
 
 const NAV = [
@@ -12,10 +14,13 @@ const NAV = [
   { label: 'Mandarin Collar', to: '/shop?collar=Mandarin' },
   { label: 'Classic Collar', to: '/shop?collar=Classic Spread' },
   { label: 'Our Fabric', to: '/fabric' },
+  { label: 'Our Story', to: '/about' },
 ];
 
 export default function Header({ path }) {
-  const { count, setOpen, showToast } = useCart();
+  const { count, setOpen } = useCart();
+  const { user } = useAuth();
+  const accountPath = user ? '/account' : '/login';
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const [q, setQ] = useState('');
@@ -46,14 +51,14 @@ export default function Header({ path }) {
       <header className="header">
         <div className="header-in">
           <button className="icon-btn menu-btn" aria-label="Open menu" onClick={() => setMenu(true)}><Icon name="menu" /></button>
-          <Link to="/" className="logo" aria-label="Meet at Ease — home">MEET AT EASE</Link>
+          <Link to="/" className="logo" aria-label="Meet at Ease — home"><Logo /></Link>
           <nav className="nav" aria-label="Primary">
             {NAV.map((n) => <Link key={n.label} to={n.to}>{n.label}</Link>)}
           </nav>
           <button className="search-pill" onClick={() => setSearch(true)} aria-label="Search"><Icon name="search" size={20} /><span>Search for linen shirts…</span></button>
           <div className="header-actions">
             <button className="icon-btn search-icon" aria-label="Search" onClick={() => setSearch(true)}><Icon name="search" /></button>
-            <button className="icon-btn hide-sm" aria-label="Account" onClick={() => showToast('Account sign-in is not connected in this demo.')}><Icon name="user" /></button>
+            <Link to={accountPath} className={`icon-btn hide-sm account-link ${user ? 'signed-in' : ''}`} aria-label={user ? 'My account' : 'Sign in'}><Icon name="user" /></Link>
             <button className="icon-btn" aria-label={`Open cart, ${count} items`} onClick={() => setOpen(true)}>
               <Icon name="bag" />
               {count > 0 && <span className="badge" key={count}>{count}</span>}
@@ -65,13 +70,13 @@ export default function Header({ path }) {
       <div className={`scrim ${menu ? 'on' : ''}`} onClick={() => setMenu(false)} />
       <aside className={`mobile-menu ${menu ? 'on' : ''}`} aria-hidden={!menu}>
         <div className="mm-head">
-          <span className="logo">MEET AT EASE</span>
+          <span className="logo" role="img" aria-label="Meet at Ease"><Logo /></span>
           <button className="icon-btn" aria-label="Close menu" onClick={() => setMenu(false)}><Icon name="close" /></button>
         </div>
         <nav>
           {NAV.map((n) => <Link key={n.label} to={n.to}>{n.label}</Link>)}
         </nav>
-        <button className="mm-account" onClick={() => showToast('Account sign-in is not connected in this demo.')}><Icon name="user" size={20} /> Account</button>
+        <Link to={accountPath} className="mm-account" onClick={() => setMenu(false)}><Icon name="user" size={20} /> {user ? 'My account' : 'Sign in'}</Link>
       </aside>
 
       <div className={`search-overlay ${search ? 'on' : ''}`} aria-hidden={!search}>
