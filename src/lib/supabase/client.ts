@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../../types/database';
+import { grantPasswordReset } from '../../features/auth/recovery';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
@@ -25,6 +26,11 @@ export const supabase: SupabaseClient<Database> | null =
         },
       })
     : null;
+
+// Subscribed here, as the client is created, so the event from an email link is never missed.
+supabase?.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY' && session) grantPasswordReset(session.user.id);
+});
 
 /** Full URL Supabase should send the user back to after an email link. */
 export const redirectUrl = (query = '') => `${window.location.origin}/${query}`;

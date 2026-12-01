@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Session, User } from '@supabase/supabase-js';
 import { authRedirect, supabase } from '../../lib/supabase/client';
 import type { Database } from '../../types/database';
+import { canResetPassword, clearPasswordReset } from './recovery';
 
 export type Role = Database['public']['Enums']['app_role'];
 export type Profile = Database['public']['Tables']['profiles']['Row'];
@@ -69,8 +70,9 @@ function handleEmailLink(session: Session | null) {
 
   let target: string | null = null;
   if (error) target = `/login?notice=link-error`;
-  else if (isRecovery) target = session ? '/reset-password' : '/forgot-password?notice=same-browser';
-  else if (hasCode) target = session ? '/account' : '/login?notice=confirmed';
+  else if (isRecovery) {
+    target = session && canResetPassword(session.user.id) ? '/reset-password' : '/forgot-password?notice=same-browser';
+  } else if (hasCode) target = session ? '/' : '/login?notice=confirmed';
 
   window.history.replaceState(null, '', window.location.pathname);
   if (target) window.location.hash = target;
@@ -121,6 +123,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     if (!supabase) return null;
+    clearPasswordReset();
     // 'local' signs out this browser only; other devices stay signed in.
     const { error } = await supabase.auth.signOut({ scope: 'local' });
     return error ? 'Sign out failed. Please try again.' : null;

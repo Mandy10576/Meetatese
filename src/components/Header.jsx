@@ -5,6 +5,7 @@ import { useCart } from '../context/CartContext.jsx';
 import { formatINR, products } from '../data/products.js';
 import ProductImage from './ProductImage.jsx';
 import Logo from './Logo.jsx';
+import Greeting from '../features/auth/Greeting.tsx';
 import { useAuth } from '../features/auth/AuthContext.tsx';
 import { useScrollLock } from '../hooks.js';
 
@@ -65,6 +66,7 @@ export default function Header({ path }) {
             </button>
           </div>
         </div>
+        <Greeting />
       </header>
 
       <div className={`scrim ${menu ? 'on' : ''}`} onClick={() => setMenu(false)} />

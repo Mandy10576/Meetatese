@@ -7,6 +7,7 @@ import { profileSchema, type ProfileValues } from '../../validations/auth';
 import { Alert, Field, SubmitButton } from '../../features/auth/ui';
 import { Link } from '../../router.jsx';
 import { redirect } from '../../routes/navigation';
+import { SendResetLink } from '../../features/auth/SendResetLink';
 
 function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => Promise<void> }) {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<ProfileValues>({
@@ -63,7 +64,7 @@ export default function Account() {
         {error && <Alert kind="err">{error}</Alert>}
         <div className="account-actions">
           {isStaff && <Link to="/admin" className="btn btn-outline btn-block">Staff area</Link>}
-          <Link to="/reset-password" className="btn btn-outline btn-block">Change password</Link>
+          {user?.email && <SendResetLink email={user.email} label="Change password" className="btn btn-outline btn-block" />}
           <button type="button" className="btn btn-outline btn-block" onClick={() => void leave()}>Sign out</button>
         </div>
       </div>
