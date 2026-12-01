@@ -1,7 +1,7 @@
 -- Run with: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(28);
 
 -- Structure
 select is((select count(*)::int from pg_tables where schemaname = 'public'), 24, '24 tables exist');
@@ -60,6 +60,18 @@ select is((select status::text from public.reviews), 'pending', 'review starts p
 
 select throws_ok($$insert into storage.objects (bucket_id, name) values ('product-images', 'x.png')$$,
   '42501', null, 'customer cannot upload product images');
+
+insert into public.addresses (full_name, phone, line1, city, state, pincode, is_default) values
+  ('Alice', '9876543210', '2 Test Road', 'Pune', 'Maharashtra', '411001', true),
+  ('Alice', '9876543210', '3 Test Road', 'Pune', 'Maharashtra', '411001', true);
+select is((select count(*)::int from public.addresses where is_default), 1, 'only one default address');
+select results_eq($$with u as (update public.addresses set city = 'X1' where full_name = 'Bob' returning 1)
+  select count(*)::int from u$$, array[0], 'cannot edit others'' addresses');
+select throws_ok($$insert into public.addresses (user_id, full_name, phone, line1, city, state, pincode)
+  values ('00000000-0000-0000-0000-00000000000c', 'Eve', '9876543210', '4 Road', 'Pune', 'Maharashtra', '411001')$$,
+  '42501', null, 'cannot add an address for someone else');
+select throws_ok($$insert into public.addresses (full_name, phone, line1, city, state, pincode)
+  values ('Alice', '9876543210', '5 Road', 'Pune', 'Maharashtra', '011001')$$, '23514', null, 'invalid pincode rejected');
 
 -- Admin
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-00000000000a", "role": "authenticated"}';

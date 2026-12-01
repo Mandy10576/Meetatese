@@ -4,7 +4,7 @@ import Signup from '../pages/auth/Signup';
 import ForgotPassword from '../pages/auth/ForgotPassword';
 import ResetPassword from '../pages/auth/ResetPassword';
 import Account from '../pages/account/Account';
-import AdminHome from '../pages/admin/AdminHome';
+import Addresses from '../pages/account/Addresses';
 import { GuestOnly, RequireAuth } from './guards';
 
 /** Returns the page for an authentication or account path, or null for other paths. */
@@ -22,8 +22,8 @@ export function authRoute(path: string, query: URLSearchParams): ReactElement | 
       return <RequireAuth path={path}><ResetPassword /></RequireAuth>;
     case '/account':
       return <RequireAuth path={path}><Account /></RequireAuth>;
-    case '/admin':
-      return <RequireAuth path={path} staff><AdminHome /></RequireAuth>;
+    case '/account/addresses':
+      return <RequireAuth path={path}><Addresses /></RequireAuth>;
     default:
       return null;
   }

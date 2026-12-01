@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { FREE_SHIPPING_THRESHOLD, getProduct, products } from '../data/products.js';
+import { FREE_SHIPPING_THRESHOLD } from '../data/products.js';
+import { useCatalog } from '../features/catalog/CatalogContext.tsx';
 
 const CartContext = createContext(null);
 export const useCart = () => useContext(CartContext);
@@ -16,6 +17,7 @@ function load() {
 }
 
 export function CartProvider({ children }) {
+  const { products } = useCatalog();
   const [items, setItems] = useState(load); // { productId, color, size, qty }
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState(null);
@@ -34,10 +36,10 @@ export function CartProvider({ children }) {
     toastTimer.current = setTimeout(() => setToast(null), 3200);
   }, []);
 
-  const maxFor = (productId, color, size) => {
-    const p = products.find((x) => x.id === productId);
-    return p?.stock[color]?.[size] ?? 0;
-  };
+  const maxFor = useCallback(
+    (productId, color, size) => Math.min(20, products.find((x) => x.id === productId)?.stock[color]?.[size] ?? 0),
+    [products],
+  );
 
   const addItem = useCallback((productId, color, size, qty = 1, { openDrawer = true } = {}) => {
     setItems((prev) => {
@@ -51,7 +53,7 @@ export function CartProvider({ children }) {
       return [...prev, { productId, color, size, qty: Math.min(max, qty) }];
     });
     if (openDrawer) setOpen(true);
-  }, []);
+  }, [maxFor]);
 
   const setQty = useCallback((key, qty) => {
     setItems((prev) =>
@@ -62,7 +64,7 @@ export function CartProvider({ children }) {
         })
         .filter((x) => x.qty > 0)
     );
-  }, []);
+  }, [maxFor]);
 
   const removeItem = useCallback((key) => {
     setItems((prev) => prev.filter((x) => `${x.productId}-${x.color}-${x.size}` !== key));
@@ -80,7 +82,9 @@ export function CartProvider({ children }) {
     const lines = items
       .map((x) => {
         const product = products.find((p) => p.id === x.productId);
-        return product ? { ...x, key: `${x.productId}-${x.color}-${x.size}`, product, lineTotal: product.price * x.qty } : null;
+        const variant = product?.variants[x.color]?.[x.size];
+        // Hidden when the product or variant is no longer on sale. Prices always come from the catalogue.
+        return variant ? { ...x, key: `${x.productId}-${x.color}-${x.size}`, product, variant, lineTotal: variant.price * x.qty } : null;
       })
       .filter(Boolean);
     const count = lines.reduce((n, l) => n + l.qty, 0);
@@ -94,9 +98,7 @@ export function CartProvider({ children }) {
       open, setOpen, addItem, setQty, removeItem, applyCode, clearCode: () => setCode(null),
       toast, showToast,
     };
-  }, [items, code, open, toast, addItem, setQty, removeItem, applyCode, showToast]);
+  }, [products, items, code, open, toast, addItem, setQty, removeItem, applyCode, showToast]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
-
-export { getProduct };

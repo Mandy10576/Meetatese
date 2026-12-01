@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useCart } from '../context/CartContext.jsx';
 import { COLORS, FREE_SHIPPING_THRESHOLD, formatINR } from '../data/products.js';
 import { Icon } from './Icons.jsx';
-import ProductImage from './ProductImage.jsx';
+import Photo from './Photo.jsx';
 import { Link } from '../router.jsx';
 import { useEscape, useScrollLock } from '../hooks.js';
 
@@ -53,7 +53,7 @@ export default function CartDrawer() {
               {lines.map((l) => (
                 <li key={l.key}>
                   <Link to={`/product/${l.product.slug}?color=${l.color}`} onClick={close} className="line-img">
-                    <ProductImage color={l.color} collar={l.product.collar} pattern={l.product.pattern} />
+                    <Photo product={l.product} color={l.color} />
                   </Link>
                   <div className="line-info">
                     <div className="line-top">

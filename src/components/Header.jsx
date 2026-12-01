@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, navigate } from '../router.jsx';
 import { Icon } from './Icons.jsx';
 import { useCart } from '../context/CartContext.jsx';
-import { formatINR, products } from '../data/products.js';
-import ProductImage from './ProductImage.jsx';
+import { formatINR } from '../data/products.js';
+import Photo from './Photo.jsx';
+import { useCatalog } from '../features/catalog/CatalogContext.tsx';
+import { matchesSearch } from '../features/catalog/search.ts';
 import Logo from './Logo.jsx';
 import Greeting from '../features/auth/Greeting.tsx';
 import { useAuth } from '../features/auth/AuthContext.tsx';
@@ -21,6 +23,7 @@ const NAV = [
 export default function Header({ path }) {
   const { count, setOpen } = useCart();
   const { user } = useAuth();
+  const { products } = useCatalog();
   const accountPath = user ? '/account' : '/login';
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
@@ -37,9 +40,7 @@ export default function Header({ path }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const results = q.trim()
-    ? products.filter((p) => `${p.name} ${p.subtitle} ${p.collar} ${p.fit}`.toLowerCase().includes(q.trim().toLowerCase()))
-    : [];
+  const results = q.trim() ? products.filter((p) => matchesSearch(p, q)).slice(0, 8) : [];
 
   return (
     <>
@@ -87,7 +88,7 @@ export default function Header({ path }) {
             <Icon name="search" />
             <input
               ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search linen shirts, collars, fits…"
-              onKeyDown={(e) => { if (e.key === 'Enter' && results[0]) navigate(`/product/${results[0].slug}`); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' && q.trim()) { setSearch(false); navigate(`/shop?q=${encodeURIComponent(q.trim())}`); } }}
             />
             <button className="icon-btn" aria-label="Close search" onClick={() => setSearch(false)}><Icon name="close" /></button>
           </div>
@@ -97,7 +98,7 @@ export default function Header({ path }) {
               {results.map((p) => (
                 <li key={p.id}>
                   <Link to={`/product/${p.slug}`}>
-                    <span className="sr-thumb"><ProductImage color={p.colors[0]} collar={p.collar} pattern={p.pattern} /></span>
+                    <span className="sr-thumb"><Photo product={p} color={p.colors[0]} /></span>
                     <span><strong>{p.name}</strong><small>{p.subtitle}</small></span>
                     <span className="price">{formatINR(p.price)}</span>
                   </Link>

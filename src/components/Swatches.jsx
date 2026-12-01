@@ -1,4 +1,4 @@
-import { COLORS } from '../data/products.js';
+import { COLORS } from '../features/catalog/options.ts';
 
 export default function Swatches({ colors, value, onChange, size = 'md' }) {
   return (

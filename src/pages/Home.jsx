@@ -2,14 +2,16 @@ import { Link } from '../router.jsx';
 import ProductImage from '../components/ProductImage.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { Craft, Reviews, ValueBar } from '../components/Sections.jsx';
-import { products } from '../data/products.js';
+import { useCatalog, CatalogGate } from '../features/catalog/CatalogContext.tsx';
 import { PromiseBanner } from '../components/Promise.jsx';
 
 // Drop a real photograph URL here to replace the illustrated hero.
 const HERO_IMAGE = null;
 
 export default function Home() {
-  const featured = [...products].sort((a, b) => b.added - a.added).slice(0, 8);
+  const { products } = useCatalog();
+  // Featured products first, then the newest.
+  const featured = [...products].sort((a, b) => Number(b.featured) - Number(a.featured) || b.added - a.added).slice(0, 8);
   return (
     <>
       <section className="hero">
@@ -45,9 +47,11 @@ export default function Home() {
         <div className="sec-head">
           <h2 className="serif">New Arrivals</h2>
         </div>
-        <div className="grid">
-          {featured.map((p) => <ProductCard key={p.id} product={p} />)}
-        </div>
+        <CatalogGate>
+          <div className="grid">
+            {featured.map((p) => <ProductCard key={p.id} product={p} />)}
+          </div>
+        </CatalogGate>
         <div className="center"><Link to="/shop" className="btn btn-outline">View All Shirts</Link></div>
       </section>
 

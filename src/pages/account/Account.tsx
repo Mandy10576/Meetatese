@@ -63,6 +63,7 @@ export default function Account() {
         {profile ? <ProfileForm profile={profile} onSaved={refreshAccount} /> : <Alert kind="err">Your profile was not found.</Alert>}
         {error && <Alert kind="err">{error}</Alert>}
         <div className="account-actions">
+          <Link to="/account/addresses" className="btn btn-outline btn-block">My addresses</Link>
           {isStaff && <Link to="/admin" className="btn btn-outline btn-block">Staff area</Link>}
           {user?.email && <SendResetLink email={user.email} label="Change password" className="btn btn-outline btn-block" />}
           <button type="button" className="btn btn-outline btn-block" onClick={() => void leave()}>Sign out</button>

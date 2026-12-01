@@ -1,4 +1,4 @@
-import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { useAuth } from './AuthContext';
 
 export function AuthLayout({ title, intro, children, footer }: { title: string; intro?: string; children: ReactNode; footer?: ReactNode }) {
@@ -37,6 +37,38 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
         )}
       </div>
       {(error || hint) && <p id={`${id}-msg`} className="field-msg">{error ?? hint}</p>}
+    </div>
+  );
+});
+
+type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & { label: string; error?: string };
+
+export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(function SelectField({ label, error, children, ...rest }, ref) {
+  const id = useId();
+  return (
+    <div className={`field ${error ? 'invalid' : ''}`}>
+      <label htmlFor={id}>{label}</label>
+      <div className="field-box">
+        <select id={id} ref={ref} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-msg` : undefined} {...rest}>
+          {children}
+        </select>
+      </div>
+      {error && <p id={`${id}-msg`} className="field-msg">{error}</p>}
+    </div>
+  );
+});
+
+type TextAreaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; error?: string };
+
+export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>(function TextAreaField({ label, error, ...rest }, ref) {
+  const id = useId();
+  return (
+    <div className={`field ${error ? 'invalid' : ''}`}>
+      <label htmlFor={id}>{label}</label>
+      <div className="field-box">
+        <textarea id={id} ref={ref} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-msg` : undefined} {...rest} />
+      </div>
+      {error && <p id={`${id}-msg`} className="field-msg">{error}</p>}
     </div>
   );
 });

@@ -330,3 +330,20 @@ tr.sel { background: var(--surface); }
   .modal-card thead th { font-size: 10px; letter-spacing: .02em; }
   .modal-card { padding-inline: 14px; }
 }
+
+/* ---------- Catalogue ---------- */
+img.pimg { object-fit: cover; }
+@media (hover: hover) { .card.one-photo:hover .img-main { opacity: 1; } }
+.price s { color: var(--muted); font-weight: 400; font-size: .85em; margin-left: 8px; }
+.price .off { color: var(--clay); font-size: 13px; margin-left: 6px; }
+.description { color: #4A433B; line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere; }
+.sizes { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
+.shop-search { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); background: var(--paper); border-radius: var(--r); padding-inline: 14px; margin-bottom: 14px; max-width: 460px; }
+.shop-search:focus-within { border-color: var(--text); }
+.shop-search input { flex: 1; min-width: 0; height: 46px; border: 0; background: transparent; outline: none; font-size: 16px; }
+@media (min-width: 1000px) { .filter-panel { margin-top: 0; position: static; } .filter-bar { margin-top: -62px; margin-bottom: 14px; justify-content: flex-end; pointer-events: none; } .filter-bar .sort { pointer-events: auto; } }
+.price-range { display: flex; align-items: center; gap: 8px; }
+.price-range input { flex: 1; min-width: 0; width: 100%; height: 42px; padding-inline: 10px; border: 1px solid var(--border); background: var(--bg); border-radius: var(--r); font-size: 16px; }
+.pager { display: flex; align-items: center; justify-content: center; gap: 16px; padding-bottom: 72px; font-size: 14px; }
+.shop .grid:has(+ .pager) { padding-bottom: 40px; }
+.pager .btn { padding-inline: 20px; min-height: 44px; }

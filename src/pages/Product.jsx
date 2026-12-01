@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, navigate } from '../router.jsx';
-import { COLORS, SIZES, VIEWS, VIEW_LABELS, formatINR, getProduct, products } from '../data/products.js';
+import { COLORS, VIEWS, VIEW_LABELS, formatINR } from '../data/products.js';
 import ProductImage from '../components/ProductImage.jsx';
+import { photosFor } from '../components/Photo.jsx';
+import { useCatalog } from '../features/catalog/CatalogContext.tsx';
 import Swatches from '../components/Swatches.jsx';
 import Accordion from '../components/Accordion.jsx';
 import SizeGuideModal from '../components/SizeGuideModal.jsx';
@@ -31,20 +33,8 @@ function ZoomTile({ children, label }) {
 }
 
 export default function Product({ slug, query }) {
-  const product = getProduct(slug);
-  const { addItem, showToast } = useCart();
-  const initial = query.get('color');
-  const [color, setColor] = useState(product && product.colors.includes(initial) ? initial : product?.colors[0]);
-  const [size, setSize] = useState(null);
-  const [guide, setGuide] = useState(false);
-  const [pin, setPin] = useState('');
-  const [delivery, setDelivery] = useState(null);
-  const [slide, setSlide] = useState(0);
-  const galleryRef = useRef();
-
-  useEffect(() => { setSize(null); setDelivery(null); setSlide(0); }, [slug]);
-  useEffect(() => { if (product && initial && product.colors.includes(initial)) setColor(initial); }, [initial, slug]);
-
+  const { products } = useCatalog();
+  const product = products.find((p) => p.slug === slug);
   if (!product) {
     return (
       <div className="wrap empty center">
@@ -53,11 +43,37 @@ export default function Product({ slug, query }) {
       </div>
     );
   }
+  return <ProductView key={product.id} product={product} products={products} query={query} />;
+}
 
-  const stock = product.stock[color];
+function ProductView({ product, products, query }) {
+  const { slug } = product;
+  const { addItem, showToast } = useCart();
+  const initial = query.get('color');
+  const [color, setColor] = useState(product.colors.includes(initial) ? initial : product.colors[0]);
+  const [size, setSize] = useState(null);
+  const [guide, setGuide] = useState(false);
+  const [pin, setPin] = useState('');
+  const [delivery, setDelivery] = useState(null);
+  const [slide, setSlide] = useState(0);
+  const galleryRef = useRef();
+
+  useEffect(() => { setSize(null); setDelivery(null); setSlide(0); }, [slug]);
+  useEffect(() => { if (initial && product.colors.includes(initial)) setColor(initial); }, [initial, slug]);
+
+  const stock = product.stock[color] ?? {};
+  const variants = product.variants[color] ?? {};
+  // Price of the chosen size, otherwise the lowest price in this colour.
+  const shownVariant = (size && variants[size]) || Object.values(variants).reduce((a, b) => (b.price < a.price ? b : a));
+  const { price, compareAt } = shownVariant;
+  const photos = photosFor(product, color);
+  const details = product.attributes;
+  const care = details.care ? details.care.split('\n').filter(Boolean) : null;
   const pickColor = (c) => {
     setColor(c);
-    if (size && product.stock[c][size] === 0) setSize(null);
+    setSlide(0);
+    galleryRef.current?.scrollTo({ left: 0 });
+    if (size && !product.stock[c]?.[size]) setSize(null);
   };
 
   const needSize = () => {
@@ -84,27 +100,35 @@ export default function Product({ slug, query }) {
     setSlide(Math.round(el.scrollLeft / el.clientWidth));
   };
 
-  const related = products.filter((p) => p.id !== product.id && (p.collar === product.collar || p.fit === product.fit)).slice(0, 4);
+  const related = products
+    .filter((p) => p.id !== product.id && (p.category === product.category || (p.collar && p.collar === product.collar)))
+    .slice(0, 4);
 
   return (
     <div className="wrap pdp-wrap">
       <nav className="crumbs" aria-label="Breadcrumb">
         <Link to="/">Home</Link><span>/</span><Link to="/shop">Shop</Link><span>/</span>
-        <Link to={`/shop?collar=${product.collar}`}>{product.collar} Collar</Link><span>/</span>
+        {product.categoryName && <><Link to={`/shop?category=${product.category}`}>{product.categoryName}</Link><span>/</span></>}
         <span aria-current="page">{product.name}</span>
       </nav>
 
       <div className="pdp">
         <div className="gallery-col">
           <div className="gallery" ref={galleryRef} onScroll={onScroll}>
-            {VIEWS.map((v) => (
-              <ZoomTile key={v} label={VIEW_LABELS[v]}>
-                <ProductImage color={color} collar={product.collar} pattern={product.pattern} view={v} />
-              </ZoomTile>
-            ))}
+            {photos.length
+              ? photos.map((photo) => (
+                  <ZoomTile key={photo.url} label={photo.alt}>
+                    <img className="pimg photo" src={photo.url} alt={photo.alt} />
+                  </ZoomTile>
+                ))
+              : VIEWS.map((v) => (
+                  <ZoomTile key={v} label={VIEW_LABELS[v]}>
+                    <ProductImage color={color} collar={product.collar ?? undefined} pattern={product.pattern} view={v} />
+                  </ZoomTile>
+                ))}
           </div>
           <div className="dots" aria-hidden="true">
-            {VIEWS.map((v, i) => <span key={v} className={i === slide ? 'on' : ''} />)}
+            {(photos.length ? photos : VIEWS).map((_, i) => <span key={i} className={i === slide ? 'on' : ''} />)}
           </div>
         </div>
 
@@ -112,12 +136,13 @@ export default function Product({ slug, query }) {
           <div className="info-in">
             <p className="eyebrow">{product.subtitle}</p>
             <h1 className="serif">{product.name}</h1>
-            <div className="rating-row">
+            {product.reviews > 0 && <div className="rating-row">
               <Stars rating={product.rating} />
               <span>{product.rating}</span>
               <a href="#/" onClick={(e) => { e.preventDefault(); document.getElementById('reviews-peek')?.scrollIntoView({ behavior: 'smooth' }); }} className="muted">({product.reviews} reviews)</a>
-            </div>
-            <p className="price lg">{formatINR(product.price)} <small className="muted">inclusive of all taxes</small></p>
+            </div>}
+            <p className="price lg">{formatINR(price)}{compareAt > price && <> <s>{formatINR(compareAt)}</s> <span className="off">{Math.round((1 - price / compareAt) * 100)}% off</span></>} <small className="muted">inclusive of all taxes</small></p>
+            {product.description && <p className="description">{product.description}</p>}
 
             <div className="opt">
               <p className="opt-label">Colour: <strong>{COLORS[color].name}</strong></p>
@@ -130,8 +155,8 @@ export default function Product({ slug, query }) {
                 <button className="link-btn" onClick={() => setGuide(true)}><Icon name="ruler" size={17} /> Size &amp; Fit Guide</button>
               </div>
               <div className="sizes" role="radiogroup" aria-label="Size">
-                {SIZES.map((s) => {
-                  const n = stock[s];
+                {product.sizes.map((s) => {
+                  const n = stock[s] ?? 0;
                   return (
                     <div key={s} className="size-wrap">
                       <button role="radio" aria-checked={size === s} disabled={n === 0} className={`size ${size === s ? 'on' : ''}`} onClick={() => setSize(s)} aria-label={n === 0 ? `${s}, out of stock` : `${s}${n <= 3 ? `, only ${n} left` : ''}`}>{s}</button>
@@ -141,11 +166,11 @@ export default function Product({ slug, query }) {
                   );
                 })}
               </div>
-              {size && stock[size] <= 3 && <p className="low">Hurry — only {stock[size]} left in {size}.</p>}
+              {size && stock[size] > 0 && stock[size] <= 3 && <p className="low">Hurry — only {stock[size]} left in {size}.</p>}
             </div>
 
             <div className="cta">
-              <button className="btn btn-primary btn-block btn-lg" onClick={add}>Add to Cart — {formatINR(product.price)}</button>
+              <button className="btn btn-primary btn-block btn-lg" onClick={add}>Add to Cart — {formatINR(price)}</button>
               <button className="btn btn-outline btn-block btn-lg" onClick={buyNow}>Buy Now</button>
             </div>
 
@@ -169,23 +194,29 @@ export default function Product({ slug, query }) {
             <Accordion items={[
               { title: 'Fabric & Specifications', content: (
                 <ul className="specs">
-                  <li><span>Fabric</span>100% pure European flax linen</li>
-                  <li><span>Lea count</span>{product.subtitle.includes('55') ? '55 Lea' : '60 Lea'}</li>
-                  <li><span>Weight</span>{product.pattern ? '165' : '145'} GSM — light, breathable</li>
-                  <li><span>Buttons</span>Natural mother-of-pearl shell</li>
-                  <li><span>Finish</span>Pre-shrunk, enzyme bio-washed</li>
-                  <li><span>Collar</span>{product.collar}</li>
+                  {[
+                    ['Brand', product.brandName],
+                    ['Fabric', details.fabric],
+                    ['Lea count', details.lea],
+                    ['Weight', details.gsm && `${details.gsm} GSM`],
+                    ['Buttons', details.buttons],
+                    ['Finish', details.finish],
+                    ['Collar', product.collar],
+                    ['SKU', size && variants[size]?.sku],
+                  ].filter(([, v]) => v).map(([k, v]) => <li key={k}><span>{k}</span>{v}</li>)}
                 </ul>
               ) },
               { title: 'Fit & Styling Notes', content: (
-                <p>{product.fit === 'Relaxed' ? 'A relaxed, easy fall through the body with dropped shoulders and generous sleeves.' : 'A regular, clean fit that skims the body without clinging.'} Model is 5′10″, 74 kg, wearing size L. Wear untucked over shorts, or tucked with tailored chinos. Roll the sleeves twice for the classic linen look.</p>
+                <p>{details.fit_notes || `${product.fit === 'Relaxed' ? 'A relaxed, easy fall through the body.' : 'A clean fit that skims the body without clinging.'} Wear untucked over shorts, or tucked with tailored chinos.`}</p>
               ) },
               { title: 'Wash & Care', content: (
                 <ul className="plain">
-                  <li>Machine wash cold, gentle cycle, with similar colours</li>
-                  <li>Use mild detergent — no bleach or fabric softener</li>
-                  <li>Line dry in shade; avoid tumble drying</li>
-                  <li>Iron damp on medium heat, or skip it — wrinkles are the charm</li>
+                  {(care ?? [
+                    'Machine wash cold, gentle cycle, with similar colours',
+                    'Use mild detergent — no bleach or fabric softener',
+                    'Line dry in shade; avoid tumble drying',
+                    'Iron damp on medium heat, or skip it — wrinkles are the charm',
+                  ]).map((line) => <li key={line}>{line}</li>)}
                 </ul>
               ) },
             ]} />
@@ -199,7 +230,7 @@ export default function Product({ slug, query }) {
       </section>
 
       <div className="sticky-atc">
-        <div><strong>{formatINR(product.price)}</strong><small className="muted">{size ? `${COLORS[color].name} · ${size}` : 'Select a size'}</small></div>
+        <div><strong>{formatINR(price)}</strong><small className="muted">{size ? `${COLORS[color].name} · ${size}` : 'Select a size'}</small></div>
         <button className="btn btn-primary" onClick={add}>Add to Cart</button>
       </div>
 
