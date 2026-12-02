@@ -1,22 +1,24 @@
 import { useState } from 'react';
-import { useCart } from '../context/CartContext.jsx';
-import { COLORS, FREE_SHIPPING_THRESHOLD, formatINR } from '../data/products.js';
+import { useCart } from '../features/cart/CartContext.tsx';
+import { COLORS, formatINR } from '../data/products.js';
+import { useSettings } from '../features/settings/useSettings.ts';
 import { Icon } from './Icons.jsx';
 import Photo from './Photo.jsx';
 import { Link } from '../router.jsx';
 import { useEscape, useScrollLock } from '../hooks.js';
 
 export default function CartDrawer() {
-  const { open, setOpen, lines, subtotal, discount, total, code, remaining, progress, count, setQty, removeItem, applyCode, clearCode, showToast } = useCart();
+  const { open, setOpen, lines, subtotal, discount, total, code, remaining, progress, count, setQty, removeItem, applyCode, clearCode } = useCart();
+  const { freeShippingThreshold: FREE_SHIPPING_THRESHOLD } = useSettings();
   const [input, setInput] = useState('');
   const [msg, setMsg] = useState(null);
   const close = () => setOpen(false);
   useScrollLock(open);
   useEscape(open, close);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    const r = applyCode(input);
+    const r = await applyCode(input);
     setMsg(r);
     if (r.ok) setInput('');
   };
@@ -93,8 +95,8 @@ export default function CartDrawer() {
               <div><dt>Shipping</dt><dd>{remaining > 0 ? 'Calculated at checkout' : 'Free'}</dd></div>
               <div className="grand"><dt>Total <small>(incl. taxes)</small></dt><dd>{formatINR(total)}</dd></div>
             </dl>
-            <button className="btn btn-primary btn-block" onClick={() => showToast('Demo storefront — checkout is not connected yet.')}>Proceed to Checkout</button>
-            <p className="secure"><Icon name="lock" size={14} /> Secure UPI · Card · COD checkout</p>
+            <Link to="/checkout" className="btn btn-primary btn-block" onClick={close}>Proceed to Checkout</Link>
+            <p className="secure"><Icon name="lock" size={14} /> Cash on Delivery · UPI and cards coming soon</p>
           </div>
         )}
       </aside>

@@ -6,6 +6,7 @@ const base = {
 const paths = {
   search: <><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></>,
   user: <><circle cx="12" cy="8.5" r="3.8" /><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" /></>,
+  heart: <><path d="M12 20.5s-7.5-4.4-7.5-10.1A4.4 4.4 0 0112 7.8a4.4 4.4 0 017.5 2.6c0 5.7-7.5 10.1-7.5 10.1z" /></>,
   bag: <><path d="M5 8h14l-1 12H6L5 8z" /><path d="M9 8V6.5a3 3 0 016 0V8" /></>,
   menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
   close: <><path d="M6 6l12 12M18 6L6 18" /></>,

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from '../router.jsx';
 import { PayIcon } from './Icons.jsx';
 import Logo from './Logo.jsx';
-import { useCart } from '../context/CartContext.jsx';
+import { useCart } from '../features/cart/CartContext.tsx';
 
 export default function Footer() {
   const [email, setEmail] = useState('');

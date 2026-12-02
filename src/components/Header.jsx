@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, navigate } from '../router.jsx';
 import { Icon } from './Icons.jsx';
-import { useCart } from '../context/CartContext.jsx';
+import { useCart } from '../features/cart/CartContext.tsx';
 import { formatINR } from '../data/products.js';
 import Photo from './Photo.jsx';
 import { useCatalog } from '../features/catalog/CatalogContext.tsx';
@@ -9,6 +9,7 @@ import { matchesSearch } from '../features/catalog/search.ts';
 import Logo from './Logo.jsx';
 import Greeting from '../features/auth/Greeting.tsx';
 import { useAuth } from '../features/auth/AuthContext.tsx';
+import { useWishlist } from '../features/wishlist/WishlistContext.tsx';
 import { useScrollLock } from '../hooks.js';
 
 const NAV = [
@@ -23,6 +24,7 @@ const NAV = [
 export default function Header({ path }) {
   const { count, setOpen } = useCart();
   const { user } = useAuth();
+  const wishlist = useWishlist();
   const { products } = useCatalog();
   const accountPath = user ? '/account' : '/login';
   const [menu, setMenu] = useState(false);
@@ -61,6 +63,10 @@ export default function Header({ path }) {
           <div className="header-actions">
             <button className="icon-btn search-icon" aria-label="Search" onClick={() => setSearch(true)}><Icon name="search" /></button>
             <Link to={accountPath} className={`icon-btn hide-sm account-link ${user ? 'signed-in' : ''}`} aria-label={user ? 'My account' : 'Sign in'}><Icon name="user" /></Link>
+            <Link to="/wishlist" className="icon-btn" aria-label={`Wishlist, ${wishlist.ids.length} saved`}>
+              <Icon name="heart" />
+              {wishlist.ids.length > 0 && <span className="badge" key={wishlist.ids.length}>{wishlist.ids.length}</span>}
+            </Link>
             <button className="icon-btn" aria-label={`Open cart, ${count} items`} onClick={() => setOpen(true)}>
               <Icon name="bag" />
               {count > 0 && <span className="badge" key={count}>{count}</span>}
@@ -78,6 +84,7 @@ export default function Header({ path }) {
         </div>
         <nav>
           {NAV.map((n) => <Link key={n.label} to={n.to}>{n.label}</Link>)}
+          <Link to="/wishlist">Wishlist</Link>
         </nav>
         <Link to={accountPath} className="mm-account" onClick={() => setMenu(false)}><Icon name="user" size={20} /> {user ? 'My account' : 'Sign in'}</Link>
       </aside>

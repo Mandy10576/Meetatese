@@ -9,7 +9,8 @@ import Product from './pages/Product.jsx';
 import Fabric from './pages/Fabric.jsx';
 import About from './pages/About.jsx';
 import Returns from './pages/Returns.jsx';
-import { useCart } from './context/CartContext.jsx';
+import Wishlist from './pages/Wishlist.tsx';
+import { useCart } from './features/cart/CartContext.tsx';
 import { CatalogGate } from './features/catalog/CatalogContext.tsx';
 import { authRoute } from './routes/authRoutes.tsx';
 
@@ -35,6 +36,7 @@ export default function App() {
   else if (path === '/fabric') page = <Fabric />;
   else if (path === '/about') page = <About query={query} />;
   else if (path === '/returns') page = <Returns />;
+  else if (path === '/wishlist') page = <Wishlist />;
   else if (path.startsWith('/product/')) page = <CatalogGate><Product key={path} slug={path.slice(9)} query={query} /></CatalogGate>;
   else page = <Home />;
 

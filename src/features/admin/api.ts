@@ -4,6 +4,8 @@ import type { Database } from '../../types/database';
 import { IMAGE_BUCKET } from '../catalog/api';
 import { IMAGE_MAX_BYTES, IMAGE_TYPES, type ProductValues, type StockValues, type TaxonomyValues, type VariantBatchValues, type VariantEditValues } from '../../validations/catalog';
 import { slugify } from '../catalog/options';
+import type { CouponValues, SettingsValues } from '../../validations/shop';
+import type { OrderStatus } from '../orders/api';
 
 type Tables = Database['public']['Tables'];
 export type Category = Tables['categories']['Row'];
@@ -210,4 +212,98 @@ export async function lowStockVariants() {
     .limit(500);
   if (error) fail(error);
   return data.filter((v) => v.stock_quantity - v.reserved_quantity <= v.low_stock_threshold);
+}
+
+// ---------------------------------------------------------------- orders
+
+export type Coupon = Tables['coupons']['Row'];
+
+export async function listOrders() {
+  const { data, error } = await client()
+    .from('orders')
+    .select('id, order_number, status, payment_method, grand_total, created_at, shipping_address, payments(status), order_items(quantity)')
+    .order('created_at', { ascending: false })
+    .limit(300);
+  if (error) fail(error);
+  return data;
+}
+
+export async function getOrderForStaff(id: string) {
+  const { data, error } = await client()
+    .from('orders')
+    .select('*, order_items(*), order_status_history(*), payments(*)')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) fail(error);
+  return data;
+}
+
+/** The database enforces the same rules; this only decides which buttons to show. */
+export const NEXT_STATUSES: Record<OrderStatus, OrderStatus[]> = {
+  pending: ['confirmed', 'cancelled'],
+  confirmed: ['processing', 'cancelled'],
+  processing: ['shipped', 'cancelled'],
+  shipped: ['delivered', 'returned'],
+  delivered: ['return_requested'],
+  return_requested: ['returned', 'delivered'],
+  cancelled: [],
+  returned: [],
+};
+
+export async function changeOrderStatus(id: string, status: OrderStatus, cancelReason?: string) {
+  const { error } = await client()
+    .from('orders')
+    .update({ status, ...(status === 'cancelled' ? { cancel_reason: cancelReason ?? null } : {}) })
+    .eq('id', id)
+    .select('id')
+    .single();
+  if (error) fail(error);
+}
+
+export async function markCashCollected(orderId: string) {
+  const { error } = await client().rpc('mark_cod_collected', { p_order_id: orderId });
+  if (error) {
+    if (error.code === '23514') throw new FriendlyError(error.message);
+    fail(error);
+  }
+}
+
+// ---------------------------------------------------------------- coupons and settings
+export async function listCoupons() {
+  const { data, error } = await client().from('coupons').select('*').order('created_at', { ascending: false });
+  if (error) fail(error);
+  return data;
+}
+
+export async function saveCoupon(v: CouponValues, id?: string) {
+  const row = {
+    code: v.code,
+    description: v.description || null,
+    discount_type: v.discountType,
+    discount_value: v.discountValue,
+    min_order_amount: v.minOrderAmount,
+    max_discount: v.discountType === 'percentage' ? v.maxDiscount ?? null : null,
+    ends_at: v.endsAt ? new Date(v.endsAt).toISOString() : null,
+    usage_limit: v.usageLimit ?? null,
+    per_user_limit: v.perUserLimit,
+    is_active: v.isActive,
+  };
+  const from = client().from('coupons');
+  const { error } = await (id ? from.update(row).eq('id', id) : from.insert(row)).select('id').single();
+  if (error) fail(error);
+}
+
+export async function deleteCoupon(id: string) {
+  const { error } = await client().from('coupons').delete().eq('id', id).select('id').single();
+  if (error) fail(error);
+}
+
+export async function saveSettings(v: SettingsValues) {
+  const { error } = await client()
+    .from('store_settings')
+    .update({ free_shipping_threshold: v.freeShippingThreshold, shipping_fee: v.shippingFee, cod_enabled: v.codEnabled })
+    .eq('id', true)
+    .select('id')
+    .single();
+  if (error) fail(error);
 }

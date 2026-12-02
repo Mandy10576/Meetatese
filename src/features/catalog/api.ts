@@ -23,7 +23,7 @@ export async function fetchCatalog(): Promise<StoreProduct[]> {
     .select(`id, slug, name, subtitle, description, attributes, is_featured, published_at,
       category:categories(name, slug),
       brand:brands(name, slug),
-      product_variants(id, sku, size, color_name, color_hex, price, compare_at_price, stock_quantity, reserved_quantity, is_active),
+      product_variants(id, sku, size, color_name, color_hex, price, compare_at_price, stock_quantity, reserved_quantity, is_active, created_at),
       product_images(storage_path, color_name, alt_text, sort_order, is_primary)`)
     // Staff can also read drafts, so the shop always asks for live products only.
     .eq('status', 'active')
@@ -32,7 +32,8 @@ export async function fetchCatalog(): Promise<StoreProduct[]> {
 
   const products: StoreProduct[] = [];
   for (const row of data) {
-    const active = row.product_variants.filter((v) => v.is_active);
+    // Oldest first, so colours keep the order they were added in however often a variant is edited.
+    const active = row.product_variants.filter((v) => v.is_active).sort((x, y) => x.created_at.localeCompare(y.created_at) || x.sku.localeCompare(y.sku));
     if (active.length === 0) continue; // nothing to sell yet
 
     const variants: Record<string, Record<string, Variant>> = {};

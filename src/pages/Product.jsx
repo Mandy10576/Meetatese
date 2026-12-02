@@ -9,7 +9,8 @@ import Accordion from '../components/Accordion.jsx';
 import SizeGuideModal from '../components/SizeGuideModal.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { Icon, Stars } from '../components/Icons.jsx';
-import { useCart } from '../context/CartContext.jsx';
+import { useCart } from '../features/cart/CartContext.tsx';
+import HeartButton from '../features/wishlist/HeartButton.tsx';
 import { POLICY } from '../data/policy.js';
 import { PromiseSeal } from '../components/Promise.jsx';
 
@@ -84,7 +85,7 @@ function ProductView({ product, products, query }) {
   const buyNow = () => {
     if (!size) return needSize();
     addItem(product.id, color, size, 1, { openDrawer: false });
-    showToast('Added — demo storefront, checkout is not connected yet.');
+    navigate('/checkout');
   };
 
   const checkPin = (e) => {
@@ -135,7 +136,7 @@ function ProductView({ product, products, query }) {
         <div className="info">
           <div className="info-in">
             <p className="eyebrow">{product.subtitle}</p>
-            <h1 className="serif">{product.name}</h1>
+            <div className="title-row"><h1 className="serif">{product.name}</h1><HeartButton productId={product.id} name={product.name} /></div>
             {product.reviews > 0 && <div className="rating-row">
               <Stars rating={product.rating} />
               <span>{product.rating}</span>

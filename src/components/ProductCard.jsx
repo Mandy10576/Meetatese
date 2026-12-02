@@ -4,8 +4,9 @@ import { COLORS, formatINR } from '../data/products.js';
 import Photo, { photosFor } from './Photo.jsx';
 import { Stars } from './Icons.jsx';
 import Swatches from './Swatches.jsx';
+import HeartButton from '../features/wishlist/HeartButton.tsx';
 
-export default function ProductCard({ product, initialColor }) {
+export default function ProductCard({ product, initialColor = undefined }) {
   const [color, setColor] = useState(initialColor && product.colors.includes(initialColor) ? initialColor : product.colors[0]);
   const url = `/product/${product.slug}?color=${color}`;
   return (
@@ -16,6 +17,7 @@ export default function ProductCard({ product, initialColor }) {
         {photosFor(product, color).length !== 1 && <Photo key={`w-${color}`} className="img-alt" product={product} color={color} index={1} view="weave" />}
         {product.isNew && <span className="tag">New</span>}
       </Link>
+      <HeartButton className="card-heart" productId={product.id} name={product.name} />
       <div className="card-body">
         <Swatches colors={product.colors} value={color} onChange={setColor} size="sm" />
         <h3><Link to={url}>{product.name}</Link></h3>

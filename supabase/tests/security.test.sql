@@ -4,7 +4,7 @@ create extension if not exists pgtap with schema extensions;
 select plan(28);
 
 -- Structure
-select is((select count(*)::int from pg_tables where schemaname = 'public'), 24, '24 tables exist');
+select is((select count(*)::int from pg_tables where schemaname = 'public'), 25, '25 tables exist');
 select is((select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity), 0, 'RLS on every table');
 
