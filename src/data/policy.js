@@ -6,6 +6,20 @@ export const POLICY = {
   refundHours: 72,       // refund started within this many hours of the item reaching us
   refundBankDays: 7,     // business days for the money to show in the account
   claimHours: 48,        // deadline to report a damaged, wrong or missing item
-  whatsapp: '',          // business number, digits only with country code, e.g. '919800000000'
-  email: '',             // support email address
+  whatsapp: '918866810058', // business number, digits only with country code
+  email: 'meetatease@gmail.com', // support email address
+};
+
+// Business details used on the Contact, Terms, Privacy and Refund pages.
+export const BUSINESS = {
+  brand: 'MEET AT EASE',
+  legalName: 'Rajkamal Emporium',
+  address: 'Rajkamal Emporium, Station Road, Sachin, Surat, Gujarat – 394 230, India',
+  phone: '+91 88668 10058',
+  phoneHref: '+918866810058',
+  email: 'meetatease@gmail.com',
+  website: 'meetatease.in',
+  hours: 'Monday to Saturday, 10:00 AM – 7:00 PM IST',
+  jurisdiction: 'Surat, Gujarat',
+  updated: '7 December 2026',
 };

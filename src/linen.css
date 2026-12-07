@@ -405,3 +405,20 @@ img.pimg { object-fit: cover; }
 .wishlist-grid { padding-bottom: 72px; }
 .timeline { list-style: none; padding-top: 2px; }
 @media (max-width: 380px) { .header-actions .icon-btn { width: 38px; } .header-in { padding-inline: 0; } .header-actions { margin-right: 4px; } }
+
+/* ---------- Legal pages ---------- */
+.legal .policy-body p, .legal-list li { line-height: 1.75; color: var(--text); }
+.legal .policy-body a { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.legal .policy-body .btn { text-decoration: none; }
+.legal-intro { padding-top: 8px; }
+.legal-num { display: block; font-family: var(--sans); font-size: 11px; letter-spacing: .24em; color: var(--clay); margin-bottom: 6px; }
+.legal-list { display: grid; gap: 10px; }
+.legal-list li { padding-left: 18px; position: relative; }
+.legal-list li::before { content: ''; position: absolute; left: 0; top: .85em; width: 7px; height: 1px; background: var(--clay); }
+.legal-address { font-style: normal; background: var(--surface); padding: 18px 20px; line-height: 1.8; overflow-wrap: anywhere; }
+.contact-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.contact-cards li { background: var(--paper); border: 1px solid var(--border); padding: 20px; display: grid; gap: 6px; align-content: start; }
+.contact-cards a { font-family: var(--serif); font-size: 20px; overflow-wrap: anywhere; }
+.contact-cards p { font-size: 13px; }
+.legal-links { display: grid; gap: 8px; }
+@media (max-width: 720px) { .contact-cards { grid-template-columns: minmax(0, 1fr); } }

@@ -8,7 +8,6 @@ export default function Footer() {
   const [email, setEmail] = useState('');
   const [done, setDone] = useState(false);
   const { showToast } = useCart();
-  const soon = (e) => { e.preventDefault(); showToast('This page is not part of the demo yet.'); };
 
   return (
     <footer className="footer">
@@ -42,14 +41,20 @@ export default function Footer() {
         <div>
           <h4>Customer Care</h4>
           <ul>
-            {['Track Order', 'Size Exchange & Returns', 'Shipping Policy', 'Privacy Policy', 'Terms of Service'].map((l) => (
-              <li key={l}>{l === 'Size Exchange & Returns' ? <Link to="/returns">{l}</Link> : <a href="#/" onClick={soon}>{l}</a>}</li>
-            ))}
+            {[
+              ['Track Order', '/account/orders'],
+              ['Contact Us', '/contact'],
+              ['Size Exchange & Returns', '/returns'],
+              ['Refund & Cancellation', '/refund-cancellation'],
+              ['Shipping Policy', '/shipping'],
+              ['Privacy Policy', '/privacy'],
+              ['Terms & Conditions', '/terms'],
+            ].map(([l, to]) => <li key={l}><Link to={to}>{l}</Link></li>)}
           </ul>
         </div>
       </div>
       <div className="wrap footer-bottom">
-        <span>© {new Date().getFullYear()} Meet at Ease · meetatease.in</span>
+        <span>© {new Date().getFullYear()} Meet at Ease · Rajkamal Emporium, Surat</span>
         <div className="pays" aria-label="Accepted payments">
           <PayIcon type="upi" /><PayIcon type="visa" /><PayIcon type="mc" /><PayIcon type="rupay" />
         </div>
