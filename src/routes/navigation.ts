@@ -1,5 +1,7 @@
+import { navigate } from '../router.jsx';
+
 /** Change page without adding a history entry, so Back does not bounce. */
-export const redirect = (to: string) => window.location.replace(`#${to}`);
+export const redirect = (to: string) => navigate(to, { replace: true });
 
 /**
  * Where to go after signing in: the home page, unless another protected page was

@@ -54,7 +54,7 @@ export default function CartDrawer() {
             <ul className="lines">
               {lines.map((l) => (
                 <li key={l.key}>
-                  <Link to={`/product/${l.product.slug}?color=${l.color}`} onClick={close} className="line-img">
+                  <Link to={l.product.colors.length > 1 ? `/products/${l.product.slug}?color=${l.color}` : `/products/${l.product.slug}`} onClick={close} className="line-img">
                     <Photo product={l.product} color={l.color} />
                   </Link>
                   <div className="line-info">

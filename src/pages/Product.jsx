@@ -13,6 +13,58 @@ import { useCart } from '../features/cart/CartContext.tsx';
 import HeartButton from '../features/wishlist/HeartButton.tsx';
 import { POLICY } from '../data/policy.js';
 import { PromiseSeal } from '../components/Promise.jsx';
+import { BRAND, absoluteUrl, useSeo } from '../lib/seo.ts';
+
+const MATERIAL = '100% Pure European Flax Linen';
+
+/** Title, description, social tags and Product + Breadcrumb structured data for one shirt. */
+function productSeo(product) {
+  const path = `/products/${product.slug}`;
+  const colours = product.colors.map((c) => COLORS[c]?.name).filter(Boolean);
+  const all = Object.values(product.variants).flatMap((sizes) => Object.values(sizes));
+  const lowest = all.reduce((a, b) => (b.price < a.price ? b : a), all[0]);
+  const inStock = all.some((v) => v.available > 0);
+  const images = product.photos.map((ph) => ph.url);
+  const description = product.seoDescription
+    || `${product.name} for men in 100% pure European flax linen. Plastic-free craftsmanship and bio-enzyme washed softness.`;
+  const crumbs = [['Home', '/'], ['Shop', '/shop'], [product.name, path]];
+  return {
+    title: product.seoTitle || `${product.name} for Men – ${BRAND}`,
+    description,
+    path,
+    image: images[0],
+    type: 'product',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.name,
+        description: product.description || description,
+        url: absoluteUrl(path),
+        ...(images.length ? { image: images } : {}),
+        ...(colours.length ? { color: colours.join(', ') } : {}),
+        material: MATERIAL,
+        brand: { '@type': 'Brand', name: BRAND },
+        ...(product.categoryName ? { category: product.categoryName } : {}),
+        ...(all.length === 1 && all[0].sku ? { sku: all[0].sku } : {}),
+        offers: {
+          '@type': 'Offer',
+          url: absoluteUrl(path),
+          priceCurrency: 'INR',
+          price: lowest.price.toFixed(2),
+          availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+          itemCondition: 'https://schema.org/NewCondition',
+          seller: { '@type': 'Organization', name: BRAND },
+        },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: crumbs.map(([name, to], i) => ({ '@type': 'ListItem', position: i + 1, name, item: absoluteUrl(to) })),
+      },
+    ],
+  };
+}
 
 function ZoomTile({ children, label }) {
   const [zoom, setZoom] = useState(false);
@@ -36,6 +88,7 @@ function ZoomTile({ children, label }) {
 export default function Product({ slug, query }) {
   const { products } = useCatalog();
   const product = products.find((p) => p.slug === slug);
+  useSeo(product ? productSeo(product) : { title: `Shirt not found – ${BRAND}`, noindex: true });
   if (!product) {
     return (
       <div className="wrap empty center">
@@ -140,10 +193,11 @@ function ProductView({ product, products, query }) {
             {product.reviews > 0 && <div className="rating-row">
               <Stars rating={product.rating} />
               <span>{product.rating}</span>
-              <a href="#/" onClick={(e) => { e.preventDefault(); document.getElementById('reviews-peek')?.scrollIntoView({ behavior: 'smooth' }); }} className="muted">({product.reviews} reviews)</a>
+              <a href="#reviews-peek" onClick={(e) => { e.preventDefault(); document.getElementById('reviews-peek')?.scrollIntoView({ behavior: 'smooth' }); }} className="muted">({product.reviews} reviews)</a>
             </div>}
             <p className="price lg">{formatINR(price)}{compareAt > price && <> <s>{formatINR(compareAt)}</s> <span className="off">{Math.round((1 - price / compareAt) * 100)}% off</span></>} <small className="muted">inclusive of all taxes</small></p>
             {product.description && <p className="description">{product.description}</p>}
+            {product.stylePairing && <ul className="style-pairing"><li><em>Style Pairing:</em> {product.stylePairing}</li></ul>}
 
             <div className="opt">
               <p className="opt-label">Colour: <strong>{COLORS[color].name}</strong></p>

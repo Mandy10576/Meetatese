@@ -20,7 +20,7 @@ export async function fetchCatalog(): Promise<StoreProduct[]> {
   if (!supabase) return [];
   const { data, error } = await supabase
     .from('products')
-    .select(`id, slug, name, subtitle, description, attributes, is_featured, published_at,
+    .select(`id, slug, name, subtitle, description, style_pairing, search_keywords, seo_title, seo_description, image_alt, attributes, is_featured, published_at,
       category:categories(name, slug),
       brand:brands(name, slug),
       product_variants(id, sku, size, color_name, color_hex, price, compare_at_price, stock_quantity, reserved_quantity, is_active, created_at),
@@ -57,6 +57,10 @@ export async function fetchCatalog(): Promise<StoreProduct[]> {
       name: row.name,
       subtitle: row.subtitle ?? '',
       description: row.description ?? '',
+      stylePairing: row.style_pairing ?? '',
+      keywords: row.search_keywords ?? [],
+      seoTitle: row.seo_title,
+      seoDescription: row.seo_description,
       price: Number(cheapest.price),
       compareAt: cheapest.compare_at_price === null ? null : Number(cheapest.compare_at_price),
       category: row.category?.slug ?? null,
@@ -75,7 +79,7 @@ export async function fetchCatalog(): Promise<StoreProduct[]> {
         .map((i) => ({
           url: imageUrl(i.storage_path),
           color: i.color_name ? registerColor(i.color_name, null) : null,
-          alt: i.alt_text ?? row.name,
+          alt: i.alt_text || row.image_alt || row.name,
         })),
       rating: 0,
       reviews: 0,

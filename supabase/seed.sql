@@ -1,10 +1,11 @@
 -- Sample data for LOCAL development only (`supabase db reset`).
 -- It is not applied to the online project by `supabase db push`.
 
-insert into public.brands (name, slug) values ('Meet at Ease', 'meet-at-ease');
+insert into public.brands (name, slug) values ('Meet at Ease', 'meet-at-ease') on conflict do nothing;
 insert into public.categories (name, slug, sort_order) values
   ('Solid Linen', 'solid-linen', 1),
-  ('Textured Linen', 'textured-linen', 2);
+  ('Textured Linen', 'textured-linen', 2)
+  on conflict do nothing;
 
 insert into public.products (name, slug, subtitle, brand_id, category_id, status, is_featured, attributes)
 select 'The Kora Shirt', 'kora-mandarin-linen-shirt', '60 Lea Pure Linen · Mandarin', b.id, c.id,

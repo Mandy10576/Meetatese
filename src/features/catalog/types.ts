@@ -20,6 +20,13 @@ export interface StoreProduct {
   name: string;
   subtitle: string;
   description: string;
+  /** Styling suggestion shown under the description. */
+  stylePairing: string;
+  /** Synonyms the shop search matches, such as "sage" or "onion pink". */
+  keywords: string[];
+  /** HTML <title> and meta description; null means build them from the name. */
+  seoTitle: string | null;
+  seoDescription: string | null;
   /** Lowest variant price, in rupees. */
   price: number;
   compareAt: number | null;

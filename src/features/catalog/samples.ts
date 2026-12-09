@@ -1,34 +1,30 @@
-import { SIZES, products as demo } from '../../data/products.js';
+import { LAUNCH_ATTRIBUTES, LAUNCH_CATEGORY, LAUNCH_PRICE, LAUNCH_SIZES, MATERIAL, launchCollection } from '../../data/launchCollection.js';
+import { registerColor } from './options';
 import type { StoreProduct, Variant } from './types';
 
-/** Demo catalogue, shown only until the first real product is published. */
-export const sampleProducts: StoreProduct[] = demo.map((p) => {
-  const stock = p.stock as Record<string, Record<string, number>>;
-  const variants: Record<string, Record<string, Variant>> = {};
-  for (const color of p.colors) {
-    variants[color] = Object.fromEntries(
-      SIZES.map((size) => [size, {
-        id: `sample-${p.id}-${color}-${size}`, sku: '', price: p.price, compareAt: null, available: stock[color]?.[size] ?? 0,
-      }]),
-    );
-  }
-  const solid = p.category === 'solid';
+/**
+ * Preview catalogue, shown only until the first real product is published: the 11 launch
+ * shirts with the same web addresses, text and search keywords as the database copies.
+ */
+export const sampleProducts: StoreProduct[] = launchCollection.map((p) => {
+  const color = registerColor(p.colorName, p.hex);
+  const variants: Record<string, Variant> = Object.fromEntries(
+    LAUNCH_SIZES.map((size) => [size, { id: `sample-${p.id}-${size}`, sku: `${p.skuPrefix}-${size}`, price: LAUNCH_PRICE, compareAt: null, available: 10 }]),
+  );
   return {
-    id: p.id, slug: p.slug, name: p.name, subtitle: p.subtitle, description: '',
-    price: p.price, compareAt: null,
-    category: p.category, categoryName: solid ? 'Solid Linen' : 'Textured Linen',
-    brand: null, brandName: null,
-    collar: p.collar, fit: p.fit,
-    attributes: {
-      fabric: '100% pure European flax linen',
-      lea: p.subtitle.includes('55') ? '55 Lea' : '60 Lea',
-      gsm: p.pattern ? '165' : '145',
-      buttons: 'Natural mother-of-pearl shell',
-      finish: 'Pre-shrunk, enzyme bio-washed',
-      collar: p.collar, fit: p.fit,
-    },
-    colors: p.colors, sizes: [...SIZES], stock, variants, photos: [],
-    rating: p.rating, reviews: p.reviews, added: p.added, isNew: p.added >= 7, featured: false,
-    pattern: p.pattern,
+    id: p.id, slug: p.slug, name: p.name, subtitle: MATERIAL,
+    description: p.description, stylePairing: p.stylePairing, keywords: p.keywords,
+    seoTitle: p.seoTitle, seoDescription: p.seoDescription,
+    price: LAUNCH_PRICE, compareAt: null,
+    category: LAUNCH_CATEGORY.slug, categoryName: LAUNCH_CATEGORY.name,
+    brand: 'meet-at-ease', brandName: 'MEET AT EASE',
+    collar: null, fit: null,
+    attributes: { ...LAUNCH_ATTRIBUTES },
+    colors: [color], sizes: [...LAUNCH_SIZES],
+    stock: { [color]: Object.fromEntries(LAUNCH_SIZES.map((s) => [s, 10])) },
+    variants: { [color]: variants },
+    photos: [],
+    rating: 0, reviews: 0, added: 100 - p.id, isNew: true, featured: p.id <= 4,
+    pattern: null,
   };
 });

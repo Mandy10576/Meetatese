@@ -7,11 +7,13 @@ import { IMAGE_TYPES } from '../../validations/catalog';
 interface Props {
   productId: string;
   productName: string;
+  /** The product's photo description, used by photos without their own. */
+  imageAlt: string | null;
   images: ImageRow[];
   variants: Variant[];
 }
 
-export function ImagesPanel({ productId, productName, images, variants }: Props) {
+export function ImagesPanel({ productId, productName, imageAlt, images, variants }: Props) {
   const action = useAction();
   const [color, setColor] = useState('');
   const colors = [...new Set(variants.map((v) => v.color_name))].sort();
@@ -26,7 +28,8 @@ export function ImagesPanel({ productId, productName, images, variants }: Props)
           color: color || null,
           sortOrder: nextOrder + index,
           primary: !hasPrimary && index === 0,
-          alt: color ? `${productName} in ${color}` : productName,
+          // Empty: the product's photo description is used, so editing it later updates every photo.
+          alt: imageAlt ? '' : color ? `${productName} in ${color}` : productName,
         });
       }
     }, files.length === 1 ? 'Photo uploaded.' : `${files.length} photos uploaded.`);
@@ -66,7 +69,7 @@ export function ImagesPanel({ productId, productName, images, variants }: Props)
         <ul className="photo-grid">
           {sorted.map((image, index) => (
             <li key={image.id}>
-              <img src={imageUrl(image.storage_path)} alt={image.alt_text ?? productName} loading="lazy" />
+              <img src={imageUrl(image.storage_path)} alt={image.alt_text || imageAlt || productName} loading="lazy" />
               {image.is_primary && <span className="pill-status live">Main photo</span>}
               <select value={image.color_name ?? ''} disabled={action.busy} aria-label="Colour shown in this photo"
                 onChange={(e) => void action.run(() => updateImage(image.id, { color_name: e.target.value || null }), 'Photo updated.')}>

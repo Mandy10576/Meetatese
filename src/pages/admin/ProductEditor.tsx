@@ -21,13 +21,15 @@ interface FormProps {
 function DetailsForm({ product, categories, brands, sellableVariants }: FormProps) {
   const attributes = (product?.attributes ?? {}) as Record<string, string>;
   const action = useAction();
-  const { register, handleSubmit, setValue, setError, formState: { errors, dirtyFields } } = useForm<ProductValues>({
+  const { register, handleSubmit, setValue, setError, watch, formState: { errors, dirtyFields } } = useForm<ProductValues>({
     resolver: zodResolver(productSchema),
     defaultValues: {
       name: product?.name ?? '', slug: product?.slug ?? '', subtitle: product?.subtitle ?? '', description: product?.description ?? '',
       categoryId: product?.category_id ?? '', brandId: product?.brand_id ?? '', status: product?.status ?? 'draft', featured: product?.is_featured ?? false,
       fabric: attributes.fabric ?? '', collar: attributes.collar ?? '', fit: attributes.fit ?? '', lea: attributes.lea ?? '',
       gsm: attributes.gsm ?? '', buttons: attributes.buttons ?? '', finish: attributes.finish ?? '', care: attributes.care ?? '',
+      stylePairing: product?.style_pairing ?? '', keywords: (product?.search_keywords ?? []).join('\n'),
+      seoTitle: product?.seo_title ?? '', seoDescription: product?.seo_description ?? '', imageAlt: product?.image_alt ?? '',
     },
   });
 
@@ -75,6 +77,13 @@ function DetailsForm({ product, categories, brands, sellableVariants }: FormProp
         <Field label="Finish" {...register('finish')} />
       </div>
       <TextAreaField label="Wash and care (one instruction per line)" rows={4} error={errors.care?.message} {...register('care')} />
+      <TextAreaField label="Style pairing (optional)" hint="Shown under the description, for example: Pairs with beige chinos or white linen trousers." rows={2} error={errors.stylePairing?.message} {...register('stylePairing')} />
+
+      <h3 className="serif">Search &amp; Google</h3>
+      <TextAreaField label="Search keywords" hint="One per line. Customers who search for any of these find this shirt, for example: sage green linen shirt." rows={4} error={errors.keywords?.message} {...register('keywords')} />
+      <Field label={`Google page title (${watch('seoTitle').length} characters)`} hint="Leave empty to use the product name. About 60 characters show in Google." error={errors.seoTitle?.message} {...register('seoTitle')} />
+      <TextAreaField label={`Google description (${watch('seoDescription').length} characters)`} hint="The line under the title in Google results. Aim for 140–160 characters." rows={3} error={errors.seoDescription?.message} {...register('seoDescription')} />
+      <Field label="Photo description (alt text)" hint="Used for photos without their own description. Helps Google Images, for example: Men wearing sage green linen shirt by MEET AT EASE." error={errors.imageAlt?.message} {...register('imageAlt')} />
       <SelectField label="Status" error={errors.status?.message} {...register('status')}>
         <option value="draft">Draft — hidden from the shop</option>
         <option value="active">Active — live in the shop</option>
@@ -101,7 +110,7 @@ export default function ProductEditor({ id }: { id: string | null }) {
       <p><Link to="/admin/products" className="link-btn">← All products</Link></p>
       <div className="admin-head">
         <h1 className="serif">{id ? data?.name ?? 'Product' : 'New product'}</h1>
-        {data?.status === 'active' && <Link to={`/product/${data.slug}`} className="btn btn-outline">View in shop</Link>}
+        {data?.status === 'active' && <Link to={`/products/${data.slug}`} className="btn btn-outline">View in shop</Link>}
       </div>
       <Loading query={waiting.find((q) => q.isError) ?? waiting.find((q) => q.isPending) ?? categories}>
         {id && !data ? <p className="muted">This product was not found.</p> : (
@@ -116,7 +125,7 @@ export default function ProductEditor({ id }: { id: string | null }) {
             {data ? (
               <>
                 <VariantsPanel productId={data.id} slug={data.slug} variants={data.product_variants} />
-                <ImagesPanel productId={data.id} productName={data.name} images={data.product_images} variants={data.product_variants} />
+                <ImagesPanel productId={data.id} productName={data.name} imageAlt={data.image_alt} images={data.product_images} variants={data.product_variants} />
               </>
             ) : <p className="muted">Create the product first, then add its sizes, colours, stock and photos.</p>}
           </>

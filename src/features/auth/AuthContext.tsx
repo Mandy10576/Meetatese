@@ -3,6 +3,7 @@ import type { Session, User } from '@supabase/supabase-js';
 import { authRedirect, supabase } from '../../lib/supabase/client';
 import type { Database } from '../../types/database';
 import { canResetPassword, clearPasswordReset } from './recovery';
+import { navigate } from '../../router.jsx';
 
 export type Role = Database['public']['Enums']['app_role'];
 export type Profile = Database['public']['Tables']['profiles']['Row'];
@@ -74,8 +75,8 @@ function handleEmailLink(session: Session | null) {
     target = session && canResetPassword(session.user.id) ? '/reset-password' : '/forgot-password?notice=same-browser';
   } else if (hasCode) target = session ? '/' : '/login?notice=confirmed';
 
-  window.history.replaceState(null, '', window.location.pathname);
-  if (target) window.location.hash = target;
+  // Drops the one-time code from the address bar either way.
+  navigate(target ?? window.location.pathname, { replace: true });
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -97,7 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Keep this callback synchronous: awaiting Supabase calls inside it can deadlock.
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
-      if (event === 'PASSWORD_RECOVERY') window.location.hash = '/reset-password';
+      if (event === 'PASSWORD_RECOVERY') navigate('/reset-password', { replace: true });
     });
     return () => {
       active = false;

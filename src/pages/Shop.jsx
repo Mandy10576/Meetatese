@@ -3,7 +3,7 @@ import ProductCard from '../components/ProductCard.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { useCatalog } from '../features/catalog/CatalogContext.tsx';
 import { COLORS, sortSizes } from '../features/catalog/options.ts';
-import { matchesSearch } from '../features/catalog/search.ts';
+import { searchScore } from '../features/catalog/search.ts';
 import { formatINR } from '../data/products.js';
 
 const PAGE_SIZE = 12;
@@ -69,8 +69,9 @@ export default function Shop({ query }) {
   const list = useMemo(() => {
     const min = f.min === '' ? 0 : Number(f.min);
     const max = f.max === '' ? Infinity : Number(f.max);
+    const scores = new Map(search.trim() ? products.map((p) => [p.id, searchScore(p, search)]) : []);
     const out = products.filter((p) => {
-      if (search.trim() && !matchesSearch(p, search)) return false;
+      if (search.trim() && !scores.get(p.id)) return false;
       if (f.categories.length && !f.categories.includes(p.category)) return false;
       if (f.brands.length && !f.brands.includes(p.brand)) return false;
       if (f.collars.length && !f.collars.includes(p.collar)) return false;
@@ -87,7 +88,8 @@ export default function Shop({ query }) {
     if (sort === 'low') out.sort((a, b) => a.price - b.price);
     else if (sort === 'high') out.sort((a, b) => b.price - a.price);
     else if (sort === 'new') out.sort((a, b) => b.added - a.added);
-    else out.sort((a, b) => Number(b.featured) - Number(a.featured));
+    // Best search matches first, then featured.
+    else out.sort((a, b) => (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0) || Number(b.featured) - Number(a.featured));
     return out;
   }, [products, f, search, sort]);
 

@@ -909,12 +909,17 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          image_alt: string | null
           is_featured: boolean
           name: string
           published_at: string | null
+          search_keywords: string[]
+          seo_description: string | null
+          seo_title: string | null
           size_guide: Json | null
           slug: string
           status: Database["public"]["Enums"]["product_status"]
+          style_pairing: string | null
           subtitle: string | null
           updated_at: string
         }
@@ -925,12 +930,17 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          image_alt?: string | null
           is_featured?: boolean
           name: string
           published_at?: string | null
+          search_keywords?: string[]
+          seo_description?: string | null
+          seo_title?: string | null
           size_guide?: Json | null
           slug: string
           status?: Database["public"]["Enums"]["product_status"]
+          style_pairing?: string | null
           subtitle?: string | null
           updated_at?: string
         }
@@ -941,12 +951,17 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          image_alt?: string | null
           is_featured?: boolean
           name?: string
           published_at?: string | null
+          search_keywords?: string[]
+          seo_description?: string | null
+          seo_title?: string | null
           size_guide?: Json | null
           slug?: string
           status?: Database["public"]["Enums"]["product_status"]
+          style_pairing?: string | null
           subtitle?: string | null
           updated_at?: string
         }

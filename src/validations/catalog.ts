@@ -31,6 +31,11 @@ export const productSchema = z.object({
   buttons: z.string().trim().max(120),
   finish: z.string().trim().max(120),
   care: z.string().trim().max(1000),
+  stylePairing: z.string().trim().max(500, 'Keep this under 500 characters.'),
+  keywords: z.string().max(1500, 'Too many keywords.'),
+  seoTitle: z.string().trim().max(120, 'Keep the page title under 120 characters (about 60 shows in Google).'),
+  seoDescription: z.string().trim().max(320, 'Keep this under 320 characters (about 155 shows in Google).'),
+  imageAlt: z.string().trim().max(200, 'Keep this under 200 characters.'),
 });
 
 export const variantBatchSchema = z

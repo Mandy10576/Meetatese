@@ -91,6 +91,11 @@ export async function saveProduct(v: ProductValues, existing?: Product): Promise
     brand_id: v.brandId || null,
     status: v.status,
     is_featured: v.featured,
+    style_pairing: v.stylePairing || null,
+    search_keywords: [...new Set(v.keywords.split(/[\n,]/).map((k) => k.trim().toLowerCase()).filter(Boolean))].slice(0, 30),
+    seo_title: v.seoTitle || null,
+    seo_description: v.seoDescription || null,
+    image_alt: v.imageAlt || null,
     attributes: { ...kept, fabric: v.fabric, collar: v.collar, fit: v.fit, lea: v.lea, gsm: v.gsm, buttons: v.buttons, finish: v.finish, care: v.care },
   };
   const from = client().from('products');
@@ -174,7 +179,7 @@ export async function uploadImage(productId: string, file: File, options: { colo
 
   const { error } = await client().from('product_images').insert({
     product_id: productId, storage_path: path, color_name: options.color,
-    sort_order: options.sortOrder, is_primary: options.primary, alt_text: options.alt.slice(0, 200),
+    sort_order: options.sortOrder, is_primary: options.primary, alt_text: options.alt ? options.alt.slice(0, 200) : null,
   });
   if (error) {
     await storage.remove([path]); // do not leave an orphaned file behind

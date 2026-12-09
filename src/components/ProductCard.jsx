@@ -8,7 +8,8 @@ import HeartButton from '../features/wishlist/HeartButton.tsx';
 
 export default function ProductCard({ product, initialColor = undefined }) {
   const [color, setColor] = useState(initialColor && product.colors.includes(initialColor) ? initialColor : product.colors[0]);
-  const url = `/product/${product.slug}?color=${color}`;
+  // One-colour shirts link to the plain address, so search engines see a single URL per product.
+  const url = product.colors.length > 1 ? `/products/${product.slug}?color=${color}` : `/products/${product.slug}`;
   return (
     <article className={`card ${photosFor(product, color).length === 1 ? 'one-photo' : ''}`}>
       <Link to={url} className="card-media" aria-label={`${product.name} in ${COLORS[color].name}`}>

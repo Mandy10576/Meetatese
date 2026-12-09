@@ -58,17 +58,17 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(funct
   );
 });
 
-type TextAreaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; error?: string };
+type TextAreaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; error?: string; hint?: string };
 
-export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>(function TextAreaField({ label, error, ...rest }, ref) {
+export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>(function TextAreaField({ label, error, hint, ...rest }, ref) {
   const id = useId();
   return (
     <div className={`field ${error ? 'invalid' : ''}`}>
       <label htmlFor={id}>{label}</label>
       <div className="field-box">
-        <textarea id={id} ref={ref} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-msg` : undefined} {...rest} />
+        <textarea id={id} ref={ref} aria-invalid={Boolean(error)} aria-describedby={error || hint ? `${id}-msg` : undefined} {...rest} />
       </div>
-      {error && <p id={`${id}-msg`} className="field-msg">{error}</p>}
+      {(error || hint) && <p id={`${id}-msg`} className="field-msg">{error ?? hint}</p>}
     </div>
   );
 });

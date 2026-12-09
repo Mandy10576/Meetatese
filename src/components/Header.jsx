@@ -5,7 +5,7 @@ import { useCart } from '../features/cart/CartContext.tsx';
 import { formatINR } from '../data/products.js';
 import Photo from './Photo.jsx';
 import { useCatalog } from '../features/catalog/CatalogContext.tsx';
-import { matchesSearch } from '../features/catalog/search.ts';
+import { searchProducts } from '../features/catalog/search.ts';
 import Logo from './Logo.jsx';
 import Greeting from '../features/auth/Greeting.tsx';
 import { useAuth } from '../features/auth/AuthContext.tsx';
@@ -14,9 +14,9 @@ import { useScrollLock } from '../hooks.js';
 
 const NAV = [
   { label: 'Shop All', to: '/shop' },
-  { label: 'Solid Linen', to: '/shop?category=solid' },
-  { label: 'Mandarin Collar', to: '/shop?collar=Mandarin' },
-  { label: 'Classic Collar', to: '/shop?collar=Classic Spread' },
+  { label: 'White Linen', to: '/products/cloud-white-pure-linen-shirt-men' },
+  { label: 'Black Linen', to: '/products/midnight-black-pure-linen-shirt-men' },
+  { label: 'Navy Linen', to: '/products/ocean-navy-pure-linen-shirt-men' },
   { label: 'Our Fabric', to: '/fabric' },
   { label: 'Our Story', to: '/about' },
 ];
@@ -42,7 +42,7 @@ export default function Header({ path }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const results = q.trim() ? products.filter((p) => matchesSearch(p, q)).slice(0, 8) : [];
+  const results = q.trim() ? searchProducts(products, q).slice(0, 8) : [];
 
   return (
     <>
@@ -94,7 +94,7 @@ export default function Header({ path }) {
           <div className="search-field">
             <Icon name="search" />
             <input
-              ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search linen shirts, collars, fits…"
+              ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by colour: sage, beige, powder blue…"
               onKeyDown={(e) => { if (e.key === 'Enter' && q.trim()) { setSearch(false); navigate(`/shop?q=${encodeURIComponent(q.trim())}`); } }}
             />
             <button className="icon-btn" aria-label="Close search" onClick={() => setSearch(false)}><Icon name="close" /></button>
@@ -104,7 +104,7 @@ export default function Header({ path }) {
               {results.length === 0 && <li className="muted">No shirts match “{q}”.</li>}
               {results.map((p) => (
                 <li key={p.id}>
-                  <Link to={`/product/${p.slug}`}>
+                  <Link to={`/products/${p.slug}`} onClick={() => setSearch(false)}>
                     <span className="sr-thumb"><Photo product={p} color={p.colors[0]} /></span>
                     <span><strong>{p.name}</strong><small>{p.subtitle}</small></span>
                     <span className="price">{formatINR(p.price)}</span>
