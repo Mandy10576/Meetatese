@@ -1,4 +1,7 @@
 import { supabase } from '../../lib/supabase/client';
+import type { Database } from '../../types/database';
+
+export type PaymentMethod = Database['public']['Enums']['payment_method'];
 
 export interface QuoteLine {
   variant_id: string; name: string; sku: string; size: string; color: string; unit_price: number; quantity: number; available: number; image: string | null;
@@ -7,7 +10,7 @@ export interface QuoteIssue { variant_id: string; name: string; size: string; co
 export interface Quote {
   lines: QuoteLine[]; issues: QuoteIssue[];
   subtotal: number; discount: number; shipping: number; total: number;
-  coupon_code: string | null; coupon_error: string | null; free_shipping_threshold: number; cod_enabled: boolean;
+  coupon_code: string | null; coupon_error: string | null; free_shipping_threshold: number; cod_enabled: boolean; online_enabled: boolean;
 }
 
 export async function fetchQuote(coupon: string | null): Promise<Quote> {
@@ -22,10 +25,10 @@ export class CheckoutProblem extends Error {
   constructor(message: string, readonly issues: QuoteIssue[] = []) { super(message); }
 }
 
-export async function placeOrder(args: { addressId: string; coupon: string | null; key: string; note: string }) {
+export async function placeOrder(args: { method: PaymentMethod; addressId: string; coupon: string | null; key: string; note: string }) {
   if (!supabase) throw new Error('Supabase is not configured');
   const { data, error } = await supabase.rpc('place_order', {
-    p_address_id: args.addressId, p_payment_method: 'cod', p_coupon: args.coupon ?? undefined,
+    p_address_id: args.addressId, p_payment_method: args.method, p_coupon: args.coupon ?? undefined,
     p_idempotency_key: args.key, p_note: args.note || undefined,
   });
   if (error) {

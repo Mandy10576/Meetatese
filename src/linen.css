@@ -434,3 +434,9 @@ img.pimg { object-fit: cover; }
 @media (max-width: 899px) { .values-grid { align-items: start; } .value { align-self: start; } }
 /* Smallest phones: keep the three hero facts on one row. */
 @media (max-width: 350px) { .stats { flex-wrap: nowrap; justify-content: space-between; } .stats > div { padding-inline: 8px; } .stats > div:last-child { padding-left: 8px; } .stats dt { font-size: 24px; white-space: nowrap; } .stats dd { font-size: 9px; letter-spacing: .04em; } }
+
+/* An online order that still needs paying */
+.unpaid { display: grid; gap: 12px; justify-items: start; padding: 18px; background: var(--surface); border: 1px solid var(--champagne); border-radius: var(--r); font-size: 15px; line-height: 1.6; }
+.unpaid h2 { font-size: 24px; }
+.unpaid .form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 599px) { .unpaid .form-actions, .unpaid .btn { width: 100%; } }

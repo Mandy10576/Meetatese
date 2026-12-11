@@ -6,7 +6,7 @@ export type FullOrder = Order & { order_items: OrderItem[]; order_status_history
 
 const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 const PAYMENT_LABEL: Record<string, string> = {
-  pending: 'Pay on delivery', paid: 'Paid', authorized: 'Authorised', failed: 'Failed', cancelled: 'Cancelled',
+  pending: 'Not paid yet', paid: 'Paid', authorized: 'Authorised', failed: 'Failed', cancelled: 'Cancelled',
   partially_refunded: 'Partly refunded', refunded: 'Refunded',
 };
 
@@ -15,6 +15,7 @@ export function OrderView({ order }: { order: FullOrder }) {
   const a = addressOf(order);
   const payment = order.payments[0];
   const history = [...order.order_status_history].sort((x, y) => x.created_at.localeCompare(y.created_at));
+  const paymentStatus = payment?.status === 'pending' && order.payment_method === 'cod' ? 'Pay on delivery' : payment && PAYMENT_LABEL[payment.status];
   const method = order.payment_method === 'cod' ? 'Cash on Delivery' : 'Online payment';
 
   return (
@@ -42,7 +43,7 @@ export function OrderView({ order }: { order: FullOrder }) {
         </div>
         <div>
           <h3>Payment</h3>
-          <p>{method}<br /><span className="muted">{payment ? PAYMENT_LABEL[payment.status] : '—'}</span></p>
+          <p>{method}<br /><span className="muted">{paymentStatus ?? '—'}</span>{Number(payment?.refunded_amount) > 0 && <><br /><span className="muted">{formatINR(Number(payment.refunded_amount))} refunded</span></>}</p>
         </div>
       </div>
       <h3>Progress</h3>

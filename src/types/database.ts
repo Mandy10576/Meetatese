@@ -737,6 +737,7 @@ export type Database = {
           amount: number
           created_at: string
           currency: string
+          expires_at: string | null
           failure_reason: string | null
           id: string
           method: Database["public"]["Enums"]["payment_method"]
@@ -752,6 +753,7 @@ export type Database = {
           amount: number
           created_at?: string
           currency?: string
+          expires_at?: string | null
           failure_reason?: string | null
           id?: string
           method: Database["public"]["Enums"]["payment_method"]
@@ -767,6 +769,7 @@ export type Database = {
           amount?: number
           created_at?: string
           currency?: string
+          expires_at?: string | null
           failure_reason?: string | null
           id?: string
           method?: Database["public"]["Enums"]["payment_method"]
@@ -1145,6 +1148,7 @@ export type Database = {
           cod_enabled: boolean
           free_shipping_threshold: number
           id: boolean
+          online_enabled: boolean
           shipping_fee: number
           updated_at: string
         }
@@ -1152,6 +1156,7 @@ export type Database = {
           cod_enabled?: boolean
           free_shipping_threshold?: number
           id?: boolean
+          online_enabled?: boolean
           shipping_fee?: number
           updated_at?: string
         }
@@ -1159,6 +1164,7 @@ export type Database = {
           cod_enabled?: boolean
           free_shipping_threshold?: number
           id?: boolean
+          online_enabled?: boolean
           shipping_fee?: number
           updated_at?: string
         }
@@ -1272,7 +1278,23 @@ export type Database = {
         }
         Returns: number
       }
+      attach_razorpay_order: {
+        Args: { p_order_id: string; p_razorpay_order_id: string }
+        Returns: string
+      }
+      begin_webhook_event: {
+        Args: { p_event_id: string; p_event_type: string; p_payload: Json }
+        Returns: boolean
+      }
+      cancel_unpaid_order: {
+        Args: { p_order_id: string; p_user: string }
+        Returns: boolean
+      }
       checkout_quote: { Args: { p_coupon?: string }; Returns: Json }
+      finish_webhook_event: {
+        Args: { p_error?: string; p_event_id: string }
+        Returns: undefined
+      }
       mark_cod_collected: { Args: { p_order_id: string }; Returns: undefined }
       place_order: {
         Args: {
@@ -1283,6 +1305,27 @@ export type Database = {
           p_payment_method: Database["public"]["Enums"]["payment_method"]
         }
         Returns: Json
+      }
+      razorpay_order_details: {
+        Args: { p_order_id: string; p_user: string }
+        Returns: Json
+      }
+      record_razorpay_failure: {
+        Args: { p_razorpay_order_id: string; p_reason: string }
+        Returns: undefined
+      }
+      record_razorpay_payment: {
+        Args: {
+          p_amount_paise: number
+          p_currency: string
+          p_payment_id: string
+          p_razorpay_order_id: string
+        }
+        Returns: string
+      }
+      record_razorpay_refund: {
+        Args: { p_payment_id: string; p_refunded_paise: number }
+        Returns: undefined
       }
       remove_sample_products: { Args: never; Returns: number }
     }

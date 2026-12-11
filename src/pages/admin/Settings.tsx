@@ -13,7 +13,7 @@ function SettingsForm({ current }: { current: StoreSettings }) {
   const queries = useQueryClient();
   const { register, handleSubmit, formState: { errors } } = useForm<SettingsValues>({
     resolver: zodResolver(settingsSchema),
-    defaultValues: { freeShippingThreshold: current.freeShippingThreshold, shippingFee: current.shippingFee, codEnabled: current.codEnabled },
+    defaultValues: { freeShippingThreshold: current.freeShippingThreshold, shippingFee: current.shippingFee, codEnabled: current.codEnabled, onlineEnabled: current.onlineEnabled },
   });
   return (
     <form className="panel form" noValidate onSubmit={handleSubmit(async (v) => { if (await action.run(() => saveSettings(v), 'Settings saved.')) await queries.invalidateQueries({ queryKey: SETTINGS_KEY }); })}>
@@ -23,6 +23,8 @@ function SettingsForm({ current }: { current: StoreSettings }) {
         <Field label="Shipping charge below that (₹)" type="number" inputMode="decimal" error={errors.shippingFee?.message} {...register('shippingFee')} />
       </div>
       <label className="check-row"><input type="checkbox" {...register('codEnabled')} /> Accept Cash on Delivery</label>
+      <label className="check-row"><input type="checkbox" {...register('onlineEnabled')} /> Accept online payment (UPI, cards and netbanking)</label>
+      <p className="muted small">Switch online payment on for customers only after the live Razorpay keys are in place. With test keys, orders look paid but no money arrives.</p>
       <Notice message={action.message} />
       <div className="form-actions"><button type="submit" className="btn btn-primary" disabled={action.busy}>Save settings</button></div>
     </form>

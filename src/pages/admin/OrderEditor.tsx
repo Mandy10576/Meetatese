@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { NEXT_STATUSES, changeOrderStatus, getOrderForStaff, markCashCollected } from '../../features/admin/api';
-import { STATUS_LABEL, type OrderStatus } from '../../features/orders/api';
+import { STATUS_LABEL, isRefundDue, isUnpaidOnline, statusLabel, type OrderStatus } from '../../features/orders/api';
 import { OrderView, type FullOrder } from '../../features/orders/OrderView';
 import { Loading, Notice, useAction } from '../../components/admin/common';
 import { Link } from '../../router.jsx';
@@ -18,6 +18,7 @@ export default function OrderEditor({ id }: { id: string }) {
   const [reason, setReason] = useState('');
   const order = query.data as FullOrder | null | undefined;
   const payment = order?.payments[0];
+  const unpaid = Boolean(order && isUnpaidOnline(order));
 
   const change = async (status: OrderStatus) => {
     if (await action.run(() => changeOrderStatus(id, status, reason.trim()), `Order is now ${STATUS_LABEL[status].toLowerCase()}.`)) {
@@ -34,14 +35,16 @@ export default function OrderEditor({ id }: { id: string }) {
           <>
             <div className="admin-head">
               <h1 className="serif">{order.order_number}</h1>
-              <span className="role-tag">{STATUS_LABEL[order.status]}</span>
+              <span className="role-tag">{statusLabel(order)}</span>
             </div>
             <Notice message={action.message} />
             <section className="panel" aria-label="Actions">
               <h2 className="serif">Next step</h2>
               {NEXT_STATUSES[order.status].length === 0 && <p className="muted">This order is finished.</p>}
+              {unpaid && <p>The customer has not paid yet. Do not send anything. If they do not pay within 30 minutes, the order is cancelled and the stock goes back on sale by itself.</p>}
+              {isRefundDue(order) && <p><strong>Refund due.</strong> The customer paid online for this order. Open payment {payment?.razorpay_payment_id} in your Razorpay dashboard and choose Refund. This page updates by itself afterwards.</p>}
               <div className="form-actions">
-                {NEXT_STATUSES[order.status].filter((s) => s !== 'cancelled').map((s) => (
+                {NEXT_STATUSES[order.status].filter((s) => s !== 'cancelled' && !unpaid).map((s) => (
                   <button key={s} type="button" className="btn btn-primary" disabled={action.busy} onClick={() => void change(s)}>{ACTION_LABEL[s]}</button>
                 ))}
                 {NEXT_STATUSES[order.status].includes('cancelled') && !cancelling && (
@@ -57,7 +60,7 @@ export default function OrderEditor({ id }: { id: string }) {
                     <span>Why is it being cancelled?</span>
                     <textarea rows={2} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} />
                   </label>
-                  <p className="muted small">The reserved stock goes back on sale.</p>
+                  <p className="muted small">The reserved stock goes back on sale.{payment?.status === 'paid' && order.payment_method === 'razorpay' && ' The customer has already paid, so you will also need to refund them in Razorpay.'}</p>
                   <div className="form-actions">
                     <button type="button" className="btn btn-primary" disabled={action.busy || reason.trim().length < 3} onClick={() => void change('cancelled')}>Confirm cancellation</button>
                     <button type="button" className="btn btn-outline" onClick={() => setCancelling(false)}>Keep order</button>
@@ -68,6 +71,8 @@ export default function OrderEditor({ id }: { id: string }) {
             </section>
             <section className="panel">
               <OrderView order={order} />
+              {payment?.razorpay_payment_id && <p className="muted small">Razorpay payment: {payment.razorpay_payment_id}</p>}
+              {payment?.failure_reason && <p className="muted small">Payment note: {payment.failure_reason}</p>}
               {order.customer_email && <p className="muted small">Customer email: {order.customer_email}</p>}
               {order.customer_note && <p className="small"><strong>Customer note:</strong> {order.customer_note}</p>}
               {order.cancel_reason && <p className="small"><strong>Cancelled because:</strong> {order.cancel_reason}</p>}

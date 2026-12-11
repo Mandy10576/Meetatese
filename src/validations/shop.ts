@@ -23,6 +23,7 @@ export const settingsSchema = z.object({
   freeShippingThreshold: amount('an amount'),
   shippingFee: amount('an amount'),
   codEnabled: z.boolean(),
+  onlineEnabled: z.boolean(),
 });
 
 export type CouponValues = z.infer<typeof couponSchema>;

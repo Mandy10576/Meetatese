@@ -3,6 +3,7 @@ import { listOrders, listProducts, listTaxonomy, lowStockVariants } from '../../
 import { Loading, Notice, useAction } from '../../components/admin/common';
 import { SAMPLE_PREFIX, loadSampleProducts, removeSampleProducts } from '../../features/admin/sampleCatalogue';
 import { useAuth } from '../../features/auth/AuthContext';
+import { isUnpaidOnline } from '../../features/orders/api';
 import { Link } from '../../router.jsx';
 
 export default function Dashboard() {
@@ -19,7 +20,7 @@ export default function Dashboard() {
     <>
       <h1 className="serif">Welcome, {profile?.full_name || user?.email}</h1>
       <ul className="stat-cards">
-        <li><Link to="/admin/orders"><strong>{orders.data?.filter((o) => o.status === 'pending').length ?? '–'}</strong><span>New orders</span></Link></li>
+        <li><Link to="/admin/orders"><strong>{orders.data?.filter((o) => o.status === 'pending' && !isUnpaidOnline(o)).length ?? '–'}</strong><span>New orders</span></Link></li>
         <li><strong>{count('active')}</strong><span>Live products</span></li>
         <li><strong>{count('draft')}</strong><span>Drafts</span></li>
         <li><strong>{categories.data?.length ?? '–'}</strong><span>Categories</span></li>

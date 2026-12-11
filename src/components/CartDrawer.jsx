@@ -9,7 +9,7 @@ import { useEscape, useScrollLock } from '../hooks.js';
 
 export default function CartDrawer() {
   const { open, setOpen, lines, subtotal, discount, total, code, remaining, progress, count, setQty, removeItem, applyCode, clearCode } = useCart();
-  const { freeShippingThreshold: FREE_SHIPPING_THRESHOLD } = useSettings();
+  const { freeShippingThreshold: FREE_SHIPPING_THRESHOLD, codEnabled, onlineEnabled } = useSettings();
   const [input, setInput] = useState('');
   const [msg, setMsg] = useState(null);
   const close = () => setOpen(false);
@@ -96,7 +96,7 @@ export default function CartDrawer() {
               <div className="grand"><dt>Total <small>(incl. taxes)</small></dt><dd>{formatINR(total)}</dd></div>
             </dl>
             <Link to="/checkout" className="btn btn-primary btn-block" onClick={close}>Proceed to Checkout</Link>
-            <p className="secure"><Icon name="lock" size={14} /> Cash on Delivery · UPI and cards coming soon</p>
+            <p className="secure"><Icon name="lock" size={14} /> {[codEnabled && 'Cash on Delivery', onlineEnabled && 'UPI, cards and netbanking'].filter(Boolean).join(' · ')}</p>
           </div>
         )}
       </aside>

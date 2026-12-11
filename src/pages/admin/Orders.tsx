@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { listOrders } from '../../features/admin/api';
-import { STATUS_LABEL, type OrderStatus } from '../../features/orders/api';
+import { isRefundDue, isUnpaidOnline, statusLabel } from '../../features/orders/api';
 import { Loading } from '../../components/admin/common';
 import { formatINR } from '../../data/products.js';
 import { Link } from '../../router.jsx';
 
-const FILTERS: Array<[string, string]> = [['', 'All'], ['pending', 'New'], ['confirmed', 'Confirmed'], ['processing', 'Packing'], ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled']];
+const FILTERS: Array<[string, string]> = [['', 'All'], ['pending', 'New'], ['unpaid', 'Awaiting payment'], ['refund', 'Refund due'], ['confirmed', 'Confirmed'], ['processing', 'Packing'], ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled']];
 
 export default function Orders() {
   const query = useQuery({ queryKey: ['admin', 'orders'], queryFn: listOrders });
@@ -14,7 +14,11 @@ export default function Orders() {
   const [search, setSearch] = useState('');
   const shown = (query.data ?? []).filter((o) => {
     const name = (o.shipping_address as { full_name?: string } | null)?.full_name ?? '';
-    return (!status || o.status === status) && `${o.order_number} ${name}`.toLowerCase().includes(search.trim().toLowerCase());
+    // Unpaid online orders are kept apart, so nobody packs an order without the money.
+    const matches = status === 'unpaid' ? isUnpaidOnline(o)
+      : status === 'refund' ? isRefundDue(o)
+      : !status || (o.status === status && !isUnpaidOnline(o));
+    return matches && `${o.order_number} ${name}`.toLowerCase().includes(search.trim().toLowerCase());
   });
 
   return (
@@ -37,10 +41,10 @@ export default function Orders() {
                   <Link to={`/admin/orders/${o.id}`}>
                     <span>
                       <strong>{o.order_number} · {name}</strong>
-                      <small>{new Date(o.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} · {o.order_items.reduce((n, i) => n + i.quantity, 0)} items · {o.payment_method === 'cod' ? (paid ? 'COD collected' : 'COD') : 'Online'}</small>
+                      <small>{new Date(o.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} · {o.order_items.reduce((n, i) => n + i.quantity, 0)} items · {o.payment_method === 'cod' ? (paid ? 'COD collected' : 'COD') : paid ? 'Paid online' : 'Online'}</small>
                     </span>
                     <b>{formatINR(Number(o.grand_total))}</b>
-                    <span className={`pill-status ${o.status === 'delivered' ? 'live' : o.status === 'pending' ? 'warn' : ''}`}>{STATUS_LABEL[o.status as OrderStatus]}</span>
+                    <span className={`pill-status ${o.status === 'delivered' ? 'live' : o.status === 'pending' || isRefundDue(o) ? 'warn' : ''}`}>{isRefundDue(o) ? 'Refund due' : statusLabel(o)}</span>
                   </Link>
                 </li>
               );

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../features/auth/AuthContext';
 import { useCart } from '../features/cart/CartContext';
-import { CheckoutProblem, fetchQuote, placeOrder } from '../features/checkout/api';
+import { CheckoutProblem, fetchQuote, placeOrder, type PaymentMethod } from '../features/checkout/api';
+import { payOnline } from '../features/checkout/online';
 import { listAddresses, saveAddress } from '../features/addresses/api';
 import { AddressForm } from '../features/addresses/AddressForm';
 import { imageUrl } from '../features/catalog/api';
@@ -22,6 +23,7 @@ export default function Checkout() {
   const [note, setNote] = useState('');
   const [codeInput, setCodeInput] = useState('');
   const [codeMessage, setCodeMessage] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [chosen, setChosen] = useState<PaymentMethod | null>(null);
   const [placing, setPlacing] = useState(false);
   const [problem, setProblem] = useState<CheckoutProblem | string | null>(null);
   // One key per visit, so a double click can never create two orders.
@@ -43,6 +45,8 @@ export default function Checkout() {
   const data = quote.data;
   const empty = cart.ready && data !== undefined && data.lines.length === 0;
   const blocked = (data?.issues.length ?? 0) > 0;
+  const accepted: PaymentMethod[] = [...(data?.online_enabled ? ['razorpay' as const] : []), ...(data?.cod_enabled ? ['cod' as const] : [])];
+  const method = chosen && accepted.includes(chosen) ? chosen : accepted[0];
 
   const saveNew = async (values: AddressValues) => {
     await saveAddress(userId, values);
@@ -61,15 +65,21 @@ export default function Checkout() {
   };
 
   const place = async () => {
-    if (!addressId || placing) return;
+    if (!addressId || !method || placing) return;
     setPlacing(true);
     setProblem(null);
     try {
-      const order = await placeOrder({ addressId, coupon: cart.code, key: key.current, note });
+      const order = await placeOrder({ method, addressId, coupon: cart.code, key: key.current, note });
+      let placed = true;
+      if (method === 'razorpay') {
+        // From here the order exists. Whatever happens, its page lets the customer pay again or cancel.
+        const customer = { name: profile?.full_name ?? '', email: user!.email ?? '', phone: addresses.data?.find((a) => a.id === addressId)?.phone ?? '' };
+        placed = await payOnline(order.order_id, customer).then((result) => result !== 'closed', () => false);
+      }
       cart.clearCode();
       cart.reloadCart();
       await queries.invalidateQueries({ queryKey: ['my-orders'] });
-      redirect(`/account/orders/${order.order_id}?placed=1`);
+      redirect(`/account/orders/${order.order_id}${placed ? '?placed=1' : ''}`);
     } catch (error) {
       if (error instanceof CheckoutProblem) {
         setProblem(error);
@@ -81,7 +91,7 @@ export default function Checkout() {
     }
   };
 
-  if (empty) {
+  if (empty && !placing) {
     return (
       <div className="wrap empty center">
         <p className="serif">Your cart is empty.</p>
@@ -153,15 +163,15 @@ export default function Checkout() {
               <h2 className="serif">Payment</h2>
               <ul className="choice-list">
                 <li>
-                  <label className={data.cod_enabled ? 'on' : 'off'}>
-                    <input type="radio" name="payment" checked={data.cod_enabled} disabled={!data.cod_enabled} readOnly />
-                    <span><strong>Cash on Delivery</strong>{data.cod_enabled ? 'Pay the courier when your order arrives.' : 'Not available right now.'}</span>
+                  <label className={!data.online_enabled ? 'off' : method === 'razorpay' ? 'on' : ''}>
+                    <input type="radio" name="payment" checked={method === 'razorpay'} disabled={!data.online_enabled || placing} onChange={() => setChosen('razorpay')} />
+                    <span><strong>UPI, cards and netbanking</strong>{data.online_enabled ? 'Pay securely now through Razorpay.' : 'Coming soon.'}</span>
                   </label>
                 </li>
                 <li>
-                  <label className="off">
-                    <input type="radio" name="payment" disabled />
-                    <span><strong>UPI, cards and netbanking</strong>Coming soon.</span>
+                  <label className={!data.cod_enabled ? 'off' : method === 'cod' ? 'on' : ''}>
+                    <input type="radio" name="payment" checked={method === 'cod'} disabled={!data.cod_enabled || placing} onChange={() => setChosen('cod')} />
+                    <span><strong>Cash on Delivery</strong>{data.cod_enabled ? 'Pay the courier when your order arrives.' : 'Not available right now.'}</span>
                   </label>
                 </li>
               </ul>
@@ -195,11 +205,12 @@ export default function Checkout() {
               <div className="grand"><dt>Total <small>(incl. taxes)</small></dt><dd>{formatINR(data.total)}</dd></div>
             </dl>
             {data.shipping > 0 && <p className="muted small">Free shipping on orders of {formatINR(data.free_shipping_threshold)} or more.</p>}
-            <button type="button" className="btn btn-primary btn-block btn-lg" disabled={!addressId || blocked || placing || !data.cod_enabled || adding} onClick={() => void place()}>
-              {placing ? 'Placing your order…' : `Place order · ${formatINR(data.total)}`}
+            <button type="button" className="btn btn-primary btn-block btn-lg" disabled={!addressId || blocked || placing || !method || adding} onClick={() => void place()}>
+              {placing ? (method === 'razorpay' ? 'Opening secure payment…' : 'Placing your order…') : `${method === 'razorpay' ? 'Pay' : 'Place order ·'} ${formatINR(data.total)}`}
             </button>
             {!addressId && <p className="muted small">Choose a delivery address to continue.</p>}
-            <p className="secure">You pay only when the order arrives.</p>
+            {!method && <p className="muted small">We are not taking orders right now. Please check back soon.</p>}
+            {method && <p className="secure">{method === 'cod' ? 'You pay only when the order arrives.' : 'Your card and UPI details go straight to Razorpay. We never see them.'}</p>}
           </aside>
         </div>
       )}

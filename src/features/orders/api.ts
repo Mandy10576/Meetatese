@@ -17,6 +17,18 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
   delivered: 'Delivered', cancelled: 'Cancelled', return_requested: 'Return requested', returned: 'Returned',
 };
 
+interface PaymentFacts { status: OrderStatus; payment_method: Order['payment_method']; payments: Array<Pick<Payment, 'status'>> }
+
+/** An online order the customer has not paid for yet. Nothing may be sent. */
+export const isUnpaidOnline = (o: PaymentFacts) =>
+  o.status === 'pending' && o.payment_method === 'razorpay' && o.payments[0]?.status === 'pending';
+
+/** Money was taken online for an order that will not go ahead. */
+export const isRefundDue = (o: PaymentFacts) =>
+  ['cancelled', 'returned'].includes(o.status) && o.payment_method === 'razorpay' && ['paid', 'partially_refunded'].includes(o.payments[0]?.status ?? '');
+
+export const statusLabel = (o: PaymentFacts) => (isUnpaidOnline(o) ? 'Awaiting payment' : STATUS_LABEL[o.status]);
+
 function client() {
   if (!supabase) throw new Error('Supabase is not configured');
   return supabase;
@@ -28,7 +40,7 @@ export async function listMyOrders(userId: string) {
   // Staff can read every order, so always filter to this customer.
   const { data, error } = await client()
     .from('orders')
-    .select('id, order_number, status, grand_total, created_at, order_items(product_name, quantity)')
+    .select('id, order_number, status, payment_method, grand_total, created_at, payments(status), order_items(product_name, quantity)')
     .eq('user_id', userId)
     .order('created_at', { ascending: false });
   if (error) throw error;

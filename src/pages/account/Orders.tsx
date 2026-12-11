@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../features/auth/AuthContext';
-import { STATUS_LABEL, listMyOrders } from '../../features/orders/api';
+import { isUnpaidOnline, listMyOrders, statusLabel } from '../../features/orders/api';
 import { Alert } from '../../features/auth/ui';
 import { formatINR } from '../../data/products.js';
 import { Link } from '../../router.jsx';
@@ -34,7 +34,7 @@ export default function Orders() {
                   <strong>{o.order_number}</strong>
                   <small>{new Date(o.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · {o.order_items.reduce((n, i) => n + i.quantity, 0)} items</small>
                 </span>
-                <span className="order-side"><b>{formatINR(Number(o.grand_total))}</b><em className={`pill-status ${o.status === 'delivered' ? 'live' : o.status === 'cancelled' ? 'warn' : ''}`}>{STATUS_LABEL[o.status]}</em></span>
+                <span className="order-side"><b>{formatINR(Number(o.grand_total))}</b><em className={`pill-status ${o.status === 'delivered' ? 'live' : o.status === 'cancelled' || isUnpaidOnline(o) ? 'warn' : ''}`}>{statusLabel(o)}</em></span>
               </Link>
             </li>
           ))}
