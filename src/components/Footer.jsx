@@ -31,10 +31,6 @@ export default function Footer() {
           <h4>Shop</h4>
           <ul>
             <li><Link to="/shop">Shop All</Link></li>
-            <li><Link to="/products/cloud-white-pure-linen-shirt-men">White Linen Shirt</Link></li>
-            <li><Link to="/products/midnight-black-pure-linen-shirt-men">Black Linen Shirt</Link></li>
-            <li><Link to="/products/ocean-navy-pure-linen-shirt-men">Navy Blue Linen Shirt</Link></li>
-            <li><Link to="/products/misty-pista-pure-linen-shirt-men">Sage Green Linen Shirt</Link></li>
             <li><Link to="/fabric">Our Fabric</Link></li>
             <li><Link to="/about">Our Story</Link></li>
           </ul>
