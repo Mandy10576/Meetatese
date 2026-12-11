@@ -6,8 +6,8 @@ export const BRAND = 'MEET AT EASE';
 export const MATERIAL = '100% Pure European Flax Linen';
 export const LAUNCH_CATEGORY = { slug: 'pure-linen-shirts', name: 'Pure Linen Shirts' };
 export const LAUNCH_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
-/** Placeholder until the final price is set in the admin. */
-export const LAUNCH_PRICE = 3499;
+/** Selling price in rupees, inclusive of all taxes. */
+export const LAUNCH_PRICE = 2625;
 
 export const LAUNCH_ATTRIBUTES = {
   fabric: '100% pure European flax linen',

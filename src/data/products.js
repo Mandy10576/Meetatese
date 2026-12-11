@@ -69,7 +69,7 @@ export const valueProps = [
   { icon: 'flax', title: '100% Pure European Flax', text: 'Grown and spun in Normandy & Belgium' },
   { icon: 'wash', title: 'Pre-Shrunk & Bio-Washed', text: 'Soft from the very first wear' },
   { icon: 'wind', title: 'Breathable All-Day Weave', text: 'Built for Indian summers' },
-  { icon: 'shell', title: 'Natural Shell Buttons', text: 'Real mother-of-pearl, no plastic' },
+  { icon: 'shell', title: 'Natural Mother of Pearl Buttons', text: 'Real mother-of-pearl, no plastic' },
 ];
 
 // Garment measurements in inches (chest, shoulder, sleeve, length)

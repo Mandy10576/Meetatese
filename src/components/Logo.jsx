@@ -1,23 +1,15 @@
 import wordmark from '../assets/logo-wordmark.png';
-import fullText from '../assets/logo-full-text.png';
-import figure from '../assets/logo-mark-colour.png';
+import stackedWordmark from '../assets/logo-stacked.png';
 
-// The lettering is a CSS mask, so it takes the surrounding text colour. The figure keeps its own colours.
-const Art = ({ src, className }) => <span className={`logo-art ${className}`} style={{ '--art': `url("${src}")` }} aria-hidden="true" />;
-
+/**
+ * The brand name with its TM sign: on one line, or `stacked` as MEET / AT / EASE.
+ * Takes the text colour around it; each place sets --logo-w.
+ */
 export default function Logo({ stacked = false }) {
-  if (stacked) {
-    return (
-      <span className="logo-stack">
-        <Art src={fullText} className="logo-full" />
-        <img src={figure} alt="" aria-hidden="true" className="logo-figure" />
-      </span>
-    );
-  }
   return (
-    <>
-      <img src={figure} alt="" aria-hidden="true" className="logo-mark" />
-      <Art src={wordmark} className="logo-word" />
-    </>
+    <span className={`logo-line ${stacked ? 'logo-stacked' : ''}`} aria-hidden="true">
+      <span className="logo-word" style={{ '--art': `url("${stacked ? stackedWordmark : wordmark}")` }} />
+      <span className="logo-tm">TM</span>
+    </span>
   );
 }

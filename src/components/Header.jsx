@@ -14,9 +14,6 @@ import { useScrollLock } from '../hooks.js';
 
 const NAV = [
   { label: 'Shop All', to: '/shop' },
-  { label: 'White Linen', to: '/products/cloud-white-pure-linen-shirt-men' },
-  { label: 'Black Linen', to: '/products/midnight-black-pure-linen-shirt-men' },
-  { label: 'Navy Linen', to: '/products/ocean-navy-pure-linen-shirt-men' },
   { label: 'Our Fabric', to: '/fabric' },
   { label: 'Our Story', to: '/about' },
 ];
@@ -48,7 +45,7 @@ export default function Header({ path }) {
     <>
       {bar && (
         <div className="announce">
-          <span>Complimentary Shipping on Prepaid Orders Above ₹2,999 <span className="sep">|</span> 100% Pure European Flax. <Link to="/shop">Shop Now</Link></span>
+          <span>5% Off on Your First Order. Use Code <strong>WELCOME5</strong> <span className="sep">|</span> 100% Pure European Flax. <Link to="/shop">Shop Now</Link></span>
           <button className="announce-x" aria-label="Dismiss announcement" onClick={() => setBar(false)}><Icon name="close" size={16} /></button>
         </div>
       )}

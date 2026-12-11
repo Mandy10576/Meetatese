@@ -51,7 +51,8 @@ body {
 
 /* ---------- Announcement + header ---------- */
 .announce { background: var(--cta); color: var(--cream); font-size: 11.5px; letter-spacing: .08em; }
-.announce a { color: var(--champagne); }
+.announce a, .announce strong { color: var(--champagne); }
+.announce strong, .news-banner strong { font-weight: 500; }
 .announce-x { color: var(--cream); }
 .header { background: rgba(244, 241, 235, .92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
 .logo { font-family: var(--serif); font-weight: 600; font-size: 22px; letter-spacing: .28em; text-transform: uppercase; }
@@ -263,20 +264,21 @@ tr.sel { background: var(--surface); }
 .checks li::before { content: '✓'; color: var(--cta); margin-right: 10px; }
 .trust li a { text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---------- Brand logo ---------- */
-.logo-art { display: block; flex: none; background: currentColor; -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; }
-.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--cta); }
-.logo-mark { display: block; flex: none; width: 62px; height: auto; aspect-ratio: 322 / 110; }
-.logo-word { width: 150px; aspect-ratio: 1100 / 103; }
-.footer-logo { display: block; width: 210px; }
-.about-logo { display: block; width: 240px; max-width: 70%; }
-.about-logo .logo-full { margin-inline: auto; }
-.logo-full { width: 100%; aspect-ratio: 900 / 598; }
-.logo-stack { position: relative; display: block; width: 100%; }
-.logo-figure { position: absolute; left: 0; bottom: 0; width: 61%; height: auto; }
-@media (min-width: 900px) and (max-width: 1279px) { .logo-word { display: none; } .logo-mark { width: 82px; } }
-@media (max-width: 640px) { .logo { gap: 8px; } .logo-mark { width: 50px; } .logo-word { width: 120px; } }
-@media (max-width: 380px) { .logo { gap: 6px; } .logo-mark { width: 40px; } .logo-word { width: 104px; } }
+/* ---------- Brand name ---------- */
+.logo { display: inline-flex; align-items: center; color: var(--cta); }
+.logo-line { --logo-w: 168px; position: relative; display: inline-flex; align-items: flex-start; flex: none; color: inherit; }
+.logo-word { display: block; flex: none; width: var(--logo-w); aspect-ratio: 1100 / 103; background: currentColor; -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; }
+.logo-tm { margin: -.25em 0 0 .4em; font-family: var(--sans); font-size: max(7px, calc(var(--logo-w) * .046)); font-weight: 500; line-height: 1; letter-spacing: .04em; }
+.footer-logo, .about-logo { display: block; }
+.footer-logo .logo-line { --logo-w: 122px; }
+.about-logo .logo-line { --logo-w: 140px; }
+/* MEET / AT / EASE on three lines; the TM sits at the top right corner of MEET. */
+.logo-stacked .logo-word { aspect-ratio: 521 / 399; }
+.logo-stacked .logo-tm { position: absolute; left: 102%; top: -4px; margin: 0; font-size: 9px; }
+/* Small laptops: the search pill is hidden, so the bar has three columns and the links stay on one line. */
+@media (min-width: 900px) and (max-width: 1279px) { .header-in { grid-template-columns: auto 1fr auto; } .nav a { white-space: nowrap; } }
+@media (max-width: 899px) { .logo .logo-line { --logo-w: 148px; } }
+@media (max-width: 380px) { .logo .logo-line { --logo-w: 120px; } }
 
 /* ---------- Ideology + Promise of Truth ---------- */
 .about-mindset { background: var(--surface); border-block: 1px solid var(--border); }
@@ -426,3 +428,9 @@ img.pimg { object-fit: cover; }
 .contact-cards p { font-size: 13px; }
 .legal-links { display: grid; gap: 8px; }
 @media (max-width: 720px) { .contact-cards { grid-template-columns: minmax(0, 1fr); } }
+
+/* Value bar: titles may take two lines, so break them evenly and keep the icons level. */
+.value h3 { text-wrap: balance; }
+@media (max-width: 899px) { .values-grid { align-items: start; } .value { align-self: start; } }
+/* Smallest phones: keep the three hero facts on one row. */
+@media (max-width: 350px) { .stats { flex-wrap: nowrap; justify-content: space-between; } .stats > div { padding-inline: 8px; } .stats > div:last-child { padding-left: 8px; } .stats dt { font-size: 24px; white-space: nowrap; } .stats dd { font-size: 9px; letter-spacing: .04em; } }

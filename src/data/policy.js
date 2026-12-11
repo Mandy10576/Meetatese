@@ -1,6 +1,6 @@
 // Return & exchange terms. Change them here and the whole site updates.
 export const POLICY = {
-  windowDays: 14,        // days from delivery to request a return or exchange
+  windowDays: 7,         // days from delivery to request a return or exchange
   refundFeePercent: 2,   // transaction charge deducted from refunds
   codFee: 100,           // extra deduction (₹) on Cash on Delivery refunds
   refundHours: 72,       // refund started within this many hours of the item reaching us
@@ -21,5 +21,5 @@ export const BUSINESS = {
   website: 'meetatease.in',
   hours: 'Monday to Saturday, 10:00 AM – 7:00 PM IST',
   jurisdiction: 'Surat, Gujarat',
-  updated: '7 December 2026',
+  updated: '11 December 2026',
 };

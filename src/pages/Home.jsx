@@ -2,6 +2,8 @@ import { Link } from '../router.jsx';
 import ProductImage from '../components/ProductImage.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { Craft, Reviews, ValueBar } from '../components/Sections.jsx';
+import { launchCollection } from '../data/launchCollection.js';
+import { POLICY } from '../data/policy.js';
 import { useCatalog, CatalogGate } from '../features/catalog/CatalogContext.tsx';
 import { PromiseBanner } from '../components/Promise.jsx';
 
@@ -11,7 +13,7 @@ const HERO_IMAGE = null;
 export default function Home() {
   const { products } = useCatalog();
   // Featured products first, then the newest.
-  const featured = [...products].sort((a, b) => Number(b.featured) - Number(a.featured) || b.added - a.added).slice(0, 8);
+  const featured = [...products].sort((a, b) => Number(b.featured) - Number(a.featured) || b.added - a.added).slice(0, 12);
   return (
     <>
       <section className="hero">
@@ -19,12 +21,12 @@ export default function Home() {
           <div className="hero-copy">
             <p className="eyebrow">100% Pure European Flax</p>
             <h1 className="serif">Purely made.<br /><em>Naturally at ease.</em></h1>
-            <p>Unblended linen, pure cotton threads and mother-of-pearl buttons. Nothing synthetic, nothing hidden — just shirts that breathe effortlessly and soften with time.</p>
+            <p>Unblended linen, high quality threads and mother-of-pearl buttons. Nothing synthetic, nothing hidden — just shirts that breathe effortlessly and soften with time.</p>
             <Link to="/shop" className="btn btn-primary btn-pill hero-cta">Explore the Linen Collection</Link>
             <dl className="stats">
               <div><dt>100%</dt><dd>European Flax</dd></div>
-              <div><dt>5</dt><dd>Natural Shades</dd></div>
-              <div><dt>1,000+</dt><dd>Happy Customers</dd></div>
+              <div><dt>{launchCollection.length}+</dt><dd>Natural Shades</dd></div>
+              <div><dt>{POLICY.windowDays}-Day</dt><dd>Size Exchange</dd></div>
             </dl>
           </div>
           <div className="hero-art">
@@ -32,9 +34,9 @@ export default function Home() {
               <img src={HERO_IMAGE} alt="Relaxed pure linen shirts in natural sunlight" />
             ) : (
               <>
-                <div className="hero-shirt s1"><ProductImage color="olive" collar="Mandarin" /></div>
-                <div className="hero-shirt s2"><ProductImage color="flax" collar="Classic Spread" /></div>
-                <div className="hero-shirt s3"><ProductImage color="navy" collar="Mandarin" /></div>
+                <div className="hero-shirt s1"><ProductImage color="olive-green" collar="Classic Spread" /></div>
+                <div className="hero-shirt s2"><ProductImage color="pale-yellow" collar="Classic Spread" /></div>
+                <div className="hero-shirt s3"><ProductImage color="ocean-navy" collar="Classic Spread" /></div>
               </>
             )}
           </div>

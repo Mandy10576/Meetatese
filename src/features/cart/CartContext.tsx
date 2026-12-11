@@ -53,7 +53,12 @@ export const useCart = (): CartValue => {
 };
 
 const STORAGE_KEY = 'mae-cart-v1';
+const CODE_KEY = 'mae-discount-code';
 const MAX_QTY = 20;
+
+function loadCode(): string | null {
+  try { return sessionStorage.getItem(CODE_KEY); } catch { return null; }
+}
 
 function loadLocal(): CartItem[] {
   try {
@@ -80,7 +85,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [version, setVersion] = useState(0);
   const [reload, setReload] = useState(0);
   const [open, setOpen] = useState(false);
-  const [code, setCode] = useState<string | null>(null);
+  const [code, setCode] = useState<string | null>(loadCode);
   const [discount, setDiscount] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -103,6 +108,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       Math.min(MAX_QTY, products.find((p) => p.id === i.productId)?.stock[i.color]?.[i.size] ?? 0),
     [products],
   );
+
+  // Keep an applied code through a page refresh, so checkout never drops the discount.
+  useEffect(() => {
+    try {
+      if (code) sessionStorage.setItem(CODE_KEY, code);
+      else sessionStorage.removeItem(CODE_KEY);
+    } catch { /* storage blocked */ }
+  }, [code]);
 
   // Guests: keep the cart in this browser.
   useEffect(() => {

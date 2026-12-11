@@ -13,10 +13,10 @@ export default function Footer() {
     <footer className="footer">
       <div className="wrap"><div className="news-banner">
         <div className="news">
-          <h3 className="serif">Get 10% off your first linen shirt</h3>
+          <h3 className="serif">Get 5% off your first order</h3>
           <p className="muted">Join for early access to new colours, care tips and the occasional quiet sale.</p>
           {done ? (
-            <p className="form-msg ok">Thank you — your code <strong>WELCOME10</strong> is on its way.</p>
+            <p className="form-msg ok">Thank you. Use code <strong>WELCOME5</strong> in your cart for 5% off your first order.</p>
           ) : (
             <form className="news-form" onSubmit={(e) => { e.preventDefault(); if (/\S+@\S+\.\S+/.test(email)) setDone(true); else showToast('Please enter a valid email.'); }}>
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email address" aria-label="Email address" required />
