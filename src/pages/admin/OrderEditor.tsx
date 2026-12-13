@@ -11,6 +11,38 @@ const ACTION_LABEL: Partial<Record<OrderStatus, string>> = {
   cancelled: 'Cancel order', return_requested: 'Return requested', returned: 'Mark as returned',
 };
 
+const EMAIL_LABEL: Record<string, string> = {
+  order_placed: 'Order confirmation to customer', shop_new_order: 'New order alert to shop',
+  order_shipped: 'Shipped email', order_delivered: 'Delivered email', order_cancelled: 'Cancelled email',
+  refund_processed: 'Refund email',
+};
+
+interface EmailRow { id: string; kind: string; status: string; sent_at: string | null; last_error: string | null; created_at: string }
+
+const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+function Emails({ rows }: { rows: EmailRow[] }) {
+  if (!rows.length) return null;
+  const sorted = [...rows].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  return (
+    <section className="panel" aria-label="Emails">
+      <h2 className="serif">Emails</h2>
+      <ul className="order-emails">
+        {sorted.map((e) => (
+          <li key={e.id}>
+            <span>{EMAIL_LABEL[e.kind] ?? e.kind}</span>
+            <span className={e.status === 'failed' ? 'error' : 'muted'}>
+              {e.status === 'sent' && e.sent_at ? `Sent ${when(e.sent_at)}`
+                : e.status === 'failed' ? `Not sent: ${e.last_error ?? 'unknown error'}`
+                : 'Waiting to send'}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function OrderEditor({ id }: { id: string }) {
   const query = useQuery({ queryKey: ['admin', 'order', id], queryFn: () => getOrderForStaff(id) });
   const action = useAction();
@@ -77,6 +109,7 @@ export default function OrderEditor({ id }: { id: string }) {
               {order.customer_note && <p className="small"><strong>Customer note:</strong> {order.customer_note}</p>}
               {order.cancel_reason && <p className="small"><strong>Cancelled because:</strong> {order.cancel_reason}</p>}
             </section>
+            <Emails rows={(query.data as { email_outbox?: EmailRow[] } | null)?.email_outbox ?? []} />
           </>
         )}
       </Loading>

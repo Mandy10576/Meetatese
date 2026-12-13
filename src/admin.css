@@ -78,3 +78,9 @@
 .admin-login-note { text-align: center; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; margin-top: 4px; }
 .admin-login-back { font-size: 13px; letter-spacing: .04em; color: var(--cream); opacity: .8; text-decoration: underline; text-underline-offset: 3px; padding: 6px; }
 .admin-login-back:hover { opacity: 1; }
+
+/* Order emails list on the order page */
+.order-emails { list-style: none; margin: 0; padding: 0; }
+.order-emails li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.order-emails li:last-child { border-bottom: 0; }
+.order-emails .error { color: #b42318; text-align: right; }

@@ -347,6 +347,65 @@ export type Database = {
         }
         Relationships: []
       }
+      email_outbox: {
+        Row: {
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          data: Json
+          dedupe_key: string
+          id: string
+          kind: string
+          last_error: string | null
+          next_attempt_at: string
+          order_id: string
+          provider_id: string | null
+          recipient: string | null
+          sent_at: string | null
+          status: string
+        }
+        Insert: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          data?: Json
+          dedupe_key: string
+          id?: string
+          kind: string
+          last_error?: string | null
+          next_attempt_at?: string
+          order_id: string
+          provider_id?: string | null
+          recipient?: string | null
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          data?: Json
+          dedupe_key?: string
+          id?: string
+          kind?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          order_id?: string
+          provider_id?: string | null
+          recipient?: string | null
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_outbox_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inventory_movements: {
         Row: {
           created_at: string
@@ -1291,6 +1350,16 @@ export type Database = {
         Returns: boolean
       }
       checkout_quote: { Args: { p_coupon?: string }; Returns: Json }
+      claim_emails: { Args: { p_limit?: number }; Returns: Json }
+      finish_email: {
+        Args: {
+          p_error?: string
+          p_id: string
+          p_permanent?: boolean
+          p_provider_id?: string
+        }
+        Returns: undefined
+      }
       finish_webhook_event: {
         Args: { p_error?: string; p_event_id: string }
         Returns: undefined

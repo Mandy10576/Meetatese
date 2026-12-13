@@ -236,7 +236,7 @@ export async function listOrders() {
 export async function getOrderForStaff(id: string) {
   const { data, error } = await client()
     .from('orders')
-    .select('*, order_items(*), order_status_history(*), payments(*)')
+    .select('*, order_items(*), order_status_history(*), payments(*), email_outbox(id, kind, status, sent_at, last_error, created_at)')
     .eq('id', id)
     .maybeSingle();
   if (error) fail(error);
