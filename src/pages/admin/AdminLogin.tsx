@@ -10,9 +10,9 @@ import { redirect, safeNext } from '../../routes/navigation';
 import { Link, useRoute } from '../../router.jsx';
 import Logo from '../../components/Logo.jsx';
 
-const NO_ACCESS = 'This account does not have staff access. Customers sign in on the shop.';
+const NO_ACCESS = 'This account does not have admin access. Customers sign in on the shop.';
 
-/** Sign-in for the staff area. Separate from the shop's sign-in, and without its menus. */
+/** Sign-in for the admin panel. Separate from the shop's sign-in, and without its menus. */
 export default function AdminLogin() {
   const { query } = useRoute();
   const next = query.get('next');
@@ -47,12 +47,12 @@ export default function AdminLogin() {
     <div className="admin-login">
       <div className="admin-login-card">
         <span className="admin-login-logo" role="img" aria-label="Meet at Ease"><Logo stacked /></span>
-        <p className="admin-login-kicker">Staff area</p>
+        <p className="admin-login-kicker">Admin Panel</p>
         <h1 className="serif">Sign in</h1>
         {!configured && <Alert kind="err">Sign-in is not configured on this site yet.</Alert>}
         {customer ? (
           <>
-            <Alert kind="err">You are signed in as {user!.email}, which is a customer account. Sign out to use a staff account.</Alert>
+            <Alert kind="err">You are signed in as {user!.email}, which is a customer account. Sign out to use an admin account.</Alert>
             <button type="button" className="btn btn-primary btn-block" onClick={() => void signOut()}>Sign out</button>
           </>
         ) : (
@@ -64,7 +64,7 @@ export default function AdminLogin() {
             <SubmitButton busy={isSubmitting || (signedInHere && loading)}>Sign in</SubmitButton>
           </form>
         )}
-        <p className="admin-login-note">For Meet at Ease staff only.</p>
+        <p className="admin-login-note">For Meet at Ease admins only.</p>
       </div>
       <Link to="/" className="admin-login-back">← Back to the shop</Link>
     </div>
