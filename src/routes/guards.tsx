@@ -5,13 +5,13 @@ import { StatusPage } from '../features/auth/ui';
 import { redirect, safeNext } from './navigation';
 
 /** Pages that need a signed-in user, and optionally a staff role. */
-export function RequireAuth({ path, staff = false, children }: { path: string; staff?: boolean; children: ReactNode }) {
+export function RequireAuth({ path, staff = false, loginPath = '/login', children }: { path: string; staff?: boolean; loginPath?: string; children: ReactNode }) {
   const { configured, loading, user, isStaff, accountError, refreshAccount } = useAuth();
   const signedOut = configured && !loading && !user;
 
   useEffect(() => {
-    if (signedOut) redirect(`/login?next=${path}`);
-  }, [signedOut, path]);
+    if (signedOut) redirect(`${loginPath}?next=${path}`);
+  }, [signedOut, path, loginPath]);
 
   if (!configured) return <StatusPage title="Accounts are unavailable" text="Sign-in is not configured on this site yet." />;
   if (loading || !user) return <StatusPage title="One moment…" busy />;

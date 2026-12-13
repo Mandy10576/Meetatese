@@ -65,3 +65,16 @@
 .photo-grid .pill-status { justify-self: start; }
 
 @media (max-width: 899px) { .admin-nav { flex-wrap: wrap; overflow: visible; } .admin-nav a { padding-inline: 12px; } }
+
+/* Staff sign-in: its own page, without the shop's banner, menus or footer */
+.admin-login { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 22px; padding: 40px var(--gutter); background: var(--cta); color: var(--cream); }
+.admin-login-card { width: min(420px, calc(100vw - 2 * var(--gutter))); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 36px 24px 28px; background: var(--paper); color: var(--text); border-radius: var(--r); border-top: 3px solid var(--champagne); box-shadow: 0 24px 60px rgba(0, 0, 0, .28); }
+@media (min-width: 640px) { .admin-login-card { padding: 44px 40px 32px; } }
+.admin-login-logo { justify-self: center; color: var(--cta); }
+.admin-login-logo .logo-line { --logo-w: 116px; }
+.admin-login-kicker { text-align: center; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--clay); margin-top: 8px; }
+.admin-login h1 { text-align: center; font-size: 36px; margin-top: -6px; }
+.admin-login form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 4px; }
+.admin-login-note { text-align: center; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; margin-top: 4px; }
+.admin-login-back { font-size: 13px; letter-spacing: .04em; color: var(--cream); opacity: .8; text-decoration: underline; text-underline-offset: 3px; padding: 6px; }
+.admin-login-back:hover { opacity: 1; }

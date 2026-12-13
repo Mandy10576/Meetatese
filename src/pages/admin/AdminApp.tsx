@@ -7,6 +7,7 @@ import Orders from './Orders';
 import OrderEditor from './OrderEditor';
 import Coupons from './Coupons';
 import Settings from './Settings';
+import AdminLogin from './AdminLogin';
 import { RequireAuth } from '../../routes/guards';
 import { useAuth } from '../../features/auth/AuthContext';
 import { Link } from '../../router.jsx';
@@ -41,6 +42,7 @@ function page(path: string): ReactElement {
 /** The staff area has its own layout, separate from the shop. */
 export default function AdminApp({ path }: { path: string }) {
   const { isAdmin, isStaff } = useAuth();
+  if (path === '/admin/login') return <AdminLogin />;
   return (
     <div className="admin">
       <header className="admin-bar">
@@ -49,7 +51,7 @@ export default function AdminApp({ path }: { path: string }) {
         <Link to="/" className="link-btn">View shop</Link>
         <Link to="/account" className="link-btn">Account</Link>
       </header>
-      <RequireAuth path={path} staff>
+      <RequireAuth path={path} staff loginPath="/admin/login">
         <div className="admin-body">
           <nav className="admin-nav" aria-label="Staff sections">
             {TABS.filter((t) => !t.adminOnly || isAdmin).map((t) => {
