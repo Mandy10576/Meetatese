@@ -20,7 +20,9 @@ const NAV = [
 
 export default function Header({ path }) {
   const { count, setOpen } = useCart();
-  const { user } = useAuth();
+  const { user, isStaff } = useAuth();
+  // Signed-in staff also get a link to the admin panel, after Our Story.
+  const nav = isStaff ? [...NAV, { label: 'Admin Panel', to: '/admin' }] : NAV;
   const wishlist = useWishlist();
   const { products } = useCatalog();
   const accountPath = user ? '/account' : '/login';
@@ -54,7 +56,7 @@ export default function Header({ path }) {
           <button className="icon-btn menu-btn" aria-label="Open menu" onClick={() => setMenu(true)}><Icon name="menu" /></button>
           <Link to="/" className="logo" aria-label="Meet at Ease — home"><Logo /></Link>
           <nav className="nav" aria-label="Primary">
-            {NAV.map((n) => <Link key={n.label} to={n.to}>{n.label}</Link>)}
+            {nav.map((n) => <Link key={n.label} to={n.to}>{n.label}</Link>)}
           </nav>
           <button className="search-pill" onClick={() => setSearch(true)} aria-label="Search"><Icon name="search" size={20} /><span>Search for linen shirts…</span></button>
           <div className="header-actions">
@@ -80,7 +82,7 @@ export default function Header({ path }) {
           <button className="icon-btn" aria-label="Close menu" onClick={() => setMenu(false)}><Icon name="close" /></button>
         </div>
         <nav>
-          {NAV.map((n) => <Link key={n.label} to={n.to}>{n.label}</Link>)}
+          {nav.map((n) => <Link key={n.label} to={n.to}>{n.label}</Link>)}
           <Link to="/wishlist">Wishlist</Link>
         </nav>
         <Link to={accountPath} className="mm-account" onClick={() => setMenu(false)}><Icon name="user" size={20} /> {user ? 'My account' : 'Sign in'}</Link>

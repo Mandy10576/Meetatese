@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { NEXT_STATUSES, changeOrderStatus, getOrderForStaff, markCashCollected } from '../../features/admin/api';
 import { STATUS_LABEL, isRefundDue, isUnpaidOnline, statusLabel, type OrderStatus } from '../../features/orders/api';
 import { OrderView, type FullOrder } from '../../features/orders/OrderView';
@@ -43,6 +43,58 @@ function Emails({ rows }: { rows: EmailRow[] }) {
   );
 }
 
+/** Seconds a status change waits, so a mis-click can be undone before anything changes or any email goes. */
+const UNDO_SECONDS = 5;
+
+interface PendingChange { status: OrderStatus; reason: string }
+
+/** Holds a status change back for UNDO_SECONDS. Leaving the page early applies it straight away. */
+function useDelayedChange(id: string, apply: (change: PendingChange) => void) {
+  const queries = useQueryClient();
+  const [pending, setPending] = useState<(PendingChange & { left: number }) | null>(null);
+  const held = useRef<PendingChange | null>(null);
+  const applyRef = useRef(apply);
+  applyRef.current = apply;
+
+  useEffect(() => {
+    if (!pending) return;
+    if (pending.left <= 0) {
+      const change = held.current;
+      held.current = null;
+      setPending(null);
+      if (change) applyRef.current(change);
+      return;
+    }
+    const timer = setTimeout(() => setPending((p) => p && { ...p, left: p.left - 1 }), 1000);
+    return () => clearTimeout(timer);
+  }, [pending]);
+
+  // Closing the tab during the countdown would lose the change, so the browser asks first.
+  useEffect(() => {
+    if (!pending) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [pending]);
+
+  // Moving to another admin page during the countdown applies the change at once.
+  useEffect(() => () => {
+    const change = held.current;
+    held.current = null;
+    if (change) {
+      void changeOrderStatus(id, change.status, change.reason)
+        .catch(() => undefined)
+        .finally(() => queries.invalidateQueries({ queryKey: ['admin'] }));
+    }
+  }, [id, queries]);
+
+  return {
+    pending,
+    start: (change: PendingChange) => { held.current = change; setPending({ ...change, left: UNDO_SECONDS }); },
+    undo: () => { held.current = null; setPending(null); },
+  };
+}
+
 export default function OrderEditor({ id }: { id: string }) {
   const query = useQuery({ queryKey: ['admin', 'order', id], queryFn: () => getOrderForStaff(id) });
   const action = useAction();
@@ -52,10 +104,25 @@ export default function OrderEditor({ id }: { id: string }) {
   const payment = order?.payments[0];
   const unpaid = Boolean(order && isUnpaidOnline(order));
 
-  const change = async (status: OrderStatus) => {
-    if (await action.run(() => changeOrderStatus(id, status, reason.trim()), `Order is now ${STATUS_LABEL[status].toLowerCase()}.`)) {
-      setCancelling(false);
-      setReason('');
+  const delayed = useDelayedChange(id, ({ status, reason: why }) => {
+    void action.run(() => changeOrderStatus(id, status, why), `Order is now ${STATUS_LABEL[status].toLowerCase()}.`);
+  });
+  const busy = action.busy || Boolean(delayed.pending);
+
+  const change = (status: OrderStatus) => {
+    action.clear();
+    delayed.start({ status, reason: reason.trim() });
+    setCancelling(false);
+    setReason('');
+  };
+
+  /** Puts things back as they were; an undone cancellation keeps its reason. */
+  const undo = () => {
+    const held = delayed.pending;
+    delayed.undo();
+    if (held?.status === 'cancelled') {
+      setCancelling(true);
+      setReason(held.reason);
     }
   };
 
@@ -70,6 +137,12 @@ export default function OrderEditor({ id }: { id: string }) {
               <span className="role-tag">{statusLabel(order)}</span>
             </div>
             <Notice message={action.message} />
+            {delayed.pending && (
+              <div className="alert alert-ok undo-bar" role="status">
+                <span>{delayed.pending.status === 'cancelled' ? 'Cancelling order' : `Marking as ${STATUS_LABEL[delayed.pending.status].toLowerCase()}`} in {delayed.pending.left}s…</span>
+                <button type="button" className="btn btn-outline" onClick={undo}>Undo</button>
+              </div>
+            )}
             <section className="panel" aria-label="Actions">
               <h2 className="serif">Next step</h2>
               {NEXT_STATUSES[order.status].length === 0 && <p className="muted">This order is finished.</p>}
@@ -77,13 +150,13 @@ export default function OrderEditor({ id }: { id: string }) {
               {isRefundDue(order) && <p><strong>Refund due.</strong> The customer paid online for this order. Open payment {payment?.razorpay_payment_id} in your Razorpay dashboard and choose Refund. This page updates by itself afterwards.</p>}
               <div className="form-actions">
                 {NEXT_STATUSES[order.status].filter((s) => s !== 'cancelled' && !unpaid).map((s) => (
-                  <button key={s} type="button" className="btn btn-primary" disabled={action.busy} onClick={() => void change(s)}>{ACTION_LABEL[s]}</button>
+                  <button key={s} type="button" className="btn btn-primary" disabled={busy} onClick={() => change(s)}>{ACTION_LABEL[s]}</button>
                 ))}
                 {NEXT_STATUSES[order.status].includes('cancelled') && !cancelling && (
-                  <button type="button" className="btn btn-outline" disabled={action.busy} onClick={() => setCancelling(true)}>Cancel order</button>
+                  <button type="button" className="btn btn-outline" disabled={busy} onClick={() => setCancelling(true)}>Cancel order</button>
                 )}
                 {order.payment_method === 'cod' && payment?.status === 'pending' && ['shipped', 'delivered'].includes(order.status) && (
-                  <button type="button" className="btn btn-outline" disabled={action.busy} onClick={() => void action.run(() => markCashCollected(order.id), 'Cash marked as collected.')}>Mark cash collected</button>
+                  <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void action.run(() => markCashCollected(order.id), 'Cash marked as collected.')}>Mark cash collected</button>
                 )}
               </div>
               {cancelling && (
@@ -94,7 +167,7 @@ export default function OrderEditor({ id }: { id: string }) {
                   </label>
                   <p className="muted small">The reserved stock goes back on sale.{payment?.status === 'paid' && order.payment_method === 'razorpay' && ' The customer has already paid, so you will also need to refund them in Razorpay.'}</p>
                   <div className="form-actions">
-                    <button type="button" className="btn btn-primary" disabled={action.busy || reason.trim().length < 3} onClick={() => void change('cancelled')}>Confirm cancellation</button>
+                    <button type="button" className="btn btn-primary" disabled={busy || reason.trim().length < 3} onClick={() => change('cancelled')}>Confirm cancellation</button>
                     <button type="button" className="btn btn-outline" onClick={() => setCancelling(false)}>Keep order</button>
                   </div>
                 </div>

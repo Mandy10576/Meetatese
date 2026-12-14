@@ -84,3 +84,4 @@
 .order-emails li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
 .order-emails li:last-child { border-bottom: 0; }
 .order-emails .error { color: #b42318; text-align: right; }
+.undo-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
