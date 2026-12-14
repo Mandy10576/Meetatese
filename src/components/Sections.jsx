@@ -1,7 +1,7 @@
-import { Icon, Stars } from './Icons.jsx';
+import { Icon } from './Icons.jsx';
 import ProductImage from './ProductImage.jsx';
 import { Link } from '../router.jsx';
-import { reviews, valueProps } from '../data/products.js';
+import { valueProps } from '../data/products.js';
 
 export function ValueBar() {
   return (
@@ -40,28 +40,3 @@ export function Craft() {
   );
 }
 
-export function Reviews() {
-  return (
-    <section className="reviews">
-      <div className="wrap">
-        <div className="sec-head">
-          <p className="eyebrow">Verified Buyers</p>
-          <h2 className="serif">Our happy customers</h2>
-          <p className="muted"><Stars rating={4.8} /> 4.8 average from 1,000+ reviews</p>
-        </div>
-      </div>
-      <div className="review-strip" tabIndex={0} aria-label="Customer reviews">
-        {reviews.map((r) => (
-          <figure key={r.name} className="review">
-            <Stars rating={r.rating} />
-            <figcaption><strong>{r.name}</strong><span className="verified" title="Verified buyer"><Icon name="check" size={12} strokeWidth={2.4} /></span></figcaption>
-            <h3>{r.title}</h3>
-            <blockquote>{r.text}</blockquote>
-            <span className="fit-tag">{r.fit}</span>
-            
-          </figure>
-        ))}
-      </div>
-    </section>
-  );
-}

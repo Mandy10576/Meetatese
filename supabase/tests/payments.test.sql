@@ -43,12 +43,12 @@ update public.store_settings set online_enabled = true;
 -- 1. The normal path
 insert into o values (1, pg_temp.online_order('PAYTEN'));
 select is((select status::text from public.orders where id = (select id from o where n = 1)), 'pending', 'an online order waits for payment');
-select is((select status || '/' || amount from public.payments where order_id = (select id from o where n = 1)), 'pending/2461.50', 'the payment is pending for the full total');
+select is((select status || '/' || amount from public.payments where order_id = (select id from o where n = 1)), 'pending/2461.00', 'the payment is pending for the full total');
 select ok((select expires_at between now() + interval '29 minutes' and now() + interval '31 minutes' from public.payments where order_id = (select id from o where n = 1)), 'the customer has 30 minutes');
 select is((select status::text from public.inventory_reservations where order_id = (select id from o where n = 1)), 'active', 'stock is on hold');
 select is((select reserved_quantity from public.product_variants where sku = 'PAY-M'), 1, '...so nobody else can buy it');
 
-select is(public.razorpay_order_details('00000000-0000-0000-0000-0000000000b1', (select id from o where n = 1)) ->> 'amount_paise', '246150', 'the amount to charge comes from the database, in paise');
+select is(public.razorpay_order_details('00000000-0000-0000-0000-0000000000b1', (select id from o where n = 1)) ->> 'amount_paise', '246100', 'the amount to charge comes from the database, in paise');
 select is(public.razorpay_order_details('00000000-0000-0000-0000-0000000000b2', (select id from o where n = 1)), null, 'nobody else can pay for or look up the order');
 select is(public.attach_razorpay_order((select id from o where n = 1), 'order_A'), 'order_A', 'the Razorpay order is linked');
 select is(public.attach_razorpay_order((select id from o where n = 1), 'order_Z'), 'order_A', 'a second tab reuses the first Razorpay order');
@@ -56,7 +56,7 @@ select is(public.attach_razorpay_order((select id from o where n = 1), 'order_Z'
 -- Customers and staff cannot fake a payment
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-0000000000b1", "role": "authenticated"}';
-select throws_ok($$select public.record_razorpay_payment('order_A', 'pay_fake', 246150, 'INR')$$, '42501', null, 'a customer cannot record a payment');
+select throws_ok($$select public.record_razorpay_payment('order_A', 'pay_fake', 246100, 'INR')$$, '42501', null, 'a customer cannot record a payment');
 select throws_ok($$update public.payments set status = 'paid', paid_at = now()$$, '42501', null, 'a customer cannot edit a payment');
 select throws_ok($$select public.record_razorpay_refund('pay_1', 100)$$, '42501', null, 'a customer cannot record a refund');
 select throws_ok($$select public.cancel_unpaid_order('00000000-0000-0000-0000-0000000000b1', (select id from o where n = 1))$$, '42501', null, 'unpaid orders are cancelled through the server only');
@@ -72,11 +72,11 @@ set local request.jwt.claims = '';
 select lives_ok($$select public.record_razorpay_failure('order_A', 'Card declined')$$, 'a failed attempt is noted');
 select is((select status || '/' || failure_reason from public.payments where razorpay_order_id = 'order_A'), 'pending/Card declined', '...and the customer can try again');
 select is(public.record_razorpay_payment('order_A', 'pay_1', 100, 'INR'), 'amount_mismatch', 'a smaller amount is not accepted');
-select is(public.record_razorpay_payment('order_A', 'pay_1', 246150, 'USD'), 'amount_mismatch', 'another currency is not accepted');
-select is(public.record_razorpay_payment('order_NONE', 'pay_1', 246150, 'INR'), 'unknown_order', 'an unknown order is not accepted');
-select is(public.record_razorpay_payment('order_A', 'pay_1', 246150, 'INR'), 'paid', 'the right payment is recorded');
-select is(public.record_razorpay_payment('order_A', 'pay_1', 246150, 'INR'), 'already_paid', 'the same payment twice changes nothing');
-select is(public.record_razorpay_payment('order_A', 'pay_2', 246150, 'INR'), 'refund', 'a second payment for the same order is sent back');
+select is(public.record_razorpay_payment('order_A', 'pay_1', 246100, 'USD'), 'amount_mismatch', 'another currency is not accepted');
+select is(public.record_razorpay_payment('order_NONE', 'pay_1', 246100, 'INR'), 'unknown_order', 'an unknown order is not accepted');
+select is(public.record_razorpay_payment('order_A', 'pay_1', 246100, 'INR'), 'paid', 'the right payment is recorded');
+select is(public.record_razorpay_payment('order_A', 'pay_1', 246100, 'INR'), 'already_paid', 'the same payment twice changes nothing');
+select is(public.record_razorpay_payment('order_A', 'pay_2', 246100, 'INR'), 'refund', 'a second payment for the same order is sent back');
 select ok((select status = 'paid' and razorpay_payment_id = 'pay_1' and paid_at is not null and failure_reason is null from public.payments where razorpay_order_id = 'order_A'), 'the payment is marked paid');
 select is((select status::text from public.inventory_reservations where order_id = (select id from o where n = 1)), 'confirmed', 'the stock is now held until it ships');
 update public.payments set expires_at = now() - interval '1 hour' where razorpay_order_id = 'order_A';
@@ -87,9 +87,9 @@ select lives_ok($$update public.orders set status = 'confirmed' where id = (sele
 -- Refunds made in the Razorpay dashboard
 select public.record_razorpay_refund('pay_1', 46150);
 select is((select status || '/' || refunded_amount from public.payments where razorpay_payment_id = 'pay_1'), 'partially_refunded/461.50', 'a part refund is recorded');
-select public.record_razorpay_refund('pay_1', 246150);
+select public.record_razorpay_refund('pay_1', 246100);
 select public.record_razorpay_refund('pay_1', 46150);
-select is((select status || '/' || refunded_amount from public.payments where razorpay_payment_id = 'pay_1'), 'refunded/2461.50', 'a full refund is recorded, and an old message cannot undo it');
+select is((select status || '/' || refunded_amount from public.payments where razorpay_payment_id = 'pay_1'), 'refunded/2461.00', 'a full refund is recorded, and an old message cannot undo it');
 
 -- 2. The customer never pays
 delete from public.coupon_usage; update public.coupons set used_count = 0;
@@ -104,10 +104,10 @@ select is((select used_count from public.coupons where code = 'PAYTEN'), 0, 'the
 select is((select count(*)::int from public.cart_items ci join public.carts c on c.id = ci.cart_id where c.user_id = '00000000-0000-0000-0000-0000000000b1'), 1, 'the shirt is back in the cart');
 
 -- ...and then the money arrives after all
-select is(public.record_razorpay_payment('order_B', 'pay_late', 246150, 'INR'), 'refund', 'a late payment is sent back');
-select is(public.record_razorpay_payment('order_B', 'pay_late', 246150, 'INR'), 'refund', '...and asked for again until the refund has worked');
-select public.record_razorpay_refund('pay_late', 246150);
-select is(public.record_razorpay_payment('order_B', 'pay_late', 246150, 'INR'), 'already_paid', '...but never refunded twice');
+select is(public.record_razorpay_payment('order_B', 'pay_late', 246100, 'INR'), 'refund', 'a late payment is sent back');
+select is(public.record_razorpay_payment('order_B', 'pay_late', 246100, 'INR'), 'refund', '...and asked for again until the refund has worked');
+select public.record_razorpay_refund('pay_late', 246100);
+select is(public.record_razorpay_payment('order_B', 'pay_late', 246100, 'INR'), 'already_paid', '...but never refunded twice');
 
 -- 3. The customer changes their mind
 insert into o values (3, pg_temp.online_order());

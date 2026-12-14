@@ -55,15 +55,11 @@ export const products = raw.map((p, i) => ({
 
 export const getProduct = (slug) => products.find((p) => p.slug === slug);
 
-export const formatINR = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
-
-export const reviews = [
-  { name: 'Aarav M.', city: 'Bengaluru', fit: 'Bought Size L — 5\'10", 74 kg', rating: 5, title: 'Finally a linen that stays soft', text: 'Wore it through a humid Chennai wedding and barely noticed it. Drapes beautifully, no stiffness after the first wash.' },
-  { name: 'Rohan K.', city: 'Mumbai', fit: 'Bought Size M — 5\'8", 68 kg', rating: 5, title: 'Quiet, perfect, expensive-looking', text: 'The Olive is unreal in daylight. Shell buttons feel premium and the stitching is clean at every seam.' },
-  { name: 'Vikram S.', city: 'Delhi', fit: 'Bought Size XL — 6\'0", 86 kg', rating: 4, title: 'Relaxed without being baggy', text: 'Sleeves are generous and the length covers well. Exchange for XL was done within 4 days, painless.' },
-  { name: 'Neel D.', city: 'Pune', fit: 'Bought Size L — 5\'11", 78 kg', rating: 5, title: 'My new office-casual uniform', text: 'Mandarin collar works with chinos and shorts alike. Already ordered a second in Navy.' },
-  { name: 'Kabir A.', city: 'Hyderabad', fit: 'Bought Size M — 5\'9", 70 kg', rating: 5, title: 'Pre-shrunk is real', text: 'Washed three times, no change in size. The wrinkles are part of the charm — looks better lived-in.' },
-];
+/** Whole rupees as ₹2,625; an amount with paise as ₹2,592.75, so what is shown is exactly what is charged. */
+export const formatINR = (n) => {
+  const value = Math.round(Number(n) * 100) / 100;
+  return '₹' + value.toLocaleString('en-IN', Number.isInteger(value) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
 
 export const valueProps = [
   { icon: 'flax', title: '100% Pure European Flax', text: 'Grown and spun in Normandy & Belgium' },

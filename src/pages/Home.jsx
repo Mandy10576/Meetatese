@@ -1,7 +1,7 @@
 import { Link } from '../router.jsx';
 import ProductImage from '../components/ProductImage.jsx';
 import ProductCard from '../components/ProductCard.jsx';
-import { Craft, Reviews, ValueBar } from '../components/Sections.jsx';
+import { Craft, ValueBar } from '../components/Sections.jsx';
 import { launchCollection } from '../data/launchCollection.js';
 import { POLICY } from '../data/policy.js';
 import { useCatalog, CatalogGate } from '../features/catalog/CatalogContext.tsx';
@@ -67,7 +67,6 @@ export default function Home() {
 
       <Craft />
       <PromiseBanner />
-      <Reviews />
     </>
   );
 }

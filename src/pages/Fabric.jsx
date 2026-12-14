@@ -1,4 +1,4 @@
-import { Craft, Reviews, ValueBar } from '../components/Sections.jsx';
+import { Craft, ValueBar } from '../components/Sections.jsx';
 
 export default function Fabric() {
   return (
@@ -10,7 +10,6 @@ export default function Fabric() {
       </section>
       <ValueBar />
       <Craft />
-      <Reviews />
     </>
   );
 }

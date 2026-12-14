@@ -12,6 +12,7 @@ import Returns from './pages/Returns.jsx';
 import Contact from './pages/Contact.jsx';
 import { Privacy, RefundCancellation, Shipping, Terms } from './pages/Legal.jsx';
 import Wishlist from './pages/Wishlist.tsx';
+import NotFound from './pages/NotFound.jsx';
 import { useCart } from './features/cart/CartContext.tsx';
 import { CatalogGate } from './features/catalog/CatalogContext.tsx';
 import { authRoute } from './routes/authRoutes.tsx';
@@ -60,12 +61,35 @@ function pageSeo(path) {
 // Loaded only when a staff page is opened.
 const AdminApp = lazy(() => import('./pages/admin/AdminApp.tsx'));
 
+const NOT_FOUND_SEO = { title: `Page not found – ${BRAND}`, noindex: true };
+
+/** The shop page for an address, or null when the shop has no such page. */
+function storePage(path, query) {
+  const auth = authRoute(path, query);
+  if (auth) return auth; // account and sign-in pages
+  if (path === '/') return <Home />;
+  if (path === '/shop') return <CatalogGate><Shop query={query} /></CatalogGate>;
+  if (path === '/fabric') return <Fabric />;
+  if (path === '/about') return <About query={query} />;
+  if (path === '/returns') return <Returns />;
+  if (path === '/contact') return <Contact />;
+  if (path === '/terms') return <Terms />;
+  if (path === '/privacy') return <Privacy />;
+  if (path === '/refund-cancellation') return <RefundCancellation />;
+  if (path === '/shipping') return <Shipping />;
+  if (path === '/wishlist') return <Wishlist />;
+  if (path.startsWith('/products/')) return <CatalogGate><Product key={path} slug={path.slice(10)} query={query} /></CatalogGate>;
+  return null;
+}
+
 export default function App() {
   const { path, query } = useRoute();
   const { toast } = useCart();
-  useSeo(pageSeo(path));
+  const admin = path === '/admin' || path.startsWith('/admin/');
+  const page = admin ? null : storePage(path, query);
+  useSeo(admin || page ? pageSeo(path) : NOT_FOUND_SEO);
 
-  if (path === '/admin' || path.startsWith('/admin/')) {
+  if (admin) {
     return (
       <Suspense fallback={<div className="wrap auth"><span className="spinner" role="status" aria-label="Loading" /></div>}>
         <AdminApp path={path} />
@@ -73,26 +97,10 @@ export default function App() {
     );
   }
 
-  let page = authRoute(path, query);
-  if (page) { /* account and sign-in pages */ }
-  else if (path === '/') page = <Home />;
-  else if (path === '/shop') page = <CatalogGate><Shop query={query} /></CatalogGate>;
-  else if (path === '/fabric') page = <Fabric />;
-  else if (path === '/about') page = <About query={query} />;
-  else if (path === '/returns') page = <Returns />;
-  else if (path === '/contact') page = <Contact />;
-  else if (path === '/terms') page = <Terms />;
-  else if (path === '/privacy') page = <Privacy />;
-  else if (path === '/refund-cancellation') page = <RefundCancellation />;
-  else if (path === '/shipping') page = <Shipping />;
-  else if (path === '/wishlist') page = <Wishlist />;
-  else if (path.startsWith('/products/')) page = <CatalogGate><Product key={path} slug={path.slice(10)} query={query} /></CatalogGate>;
-  else page = <Home />;
-
   return (
     <>
       <Header path={path} />
-      <main>{page}</main>
+      <main>{page ?? <NotFound />}</main>
       <Footer />
       <CartDrawer />
       <div className={`toast ${toast ? 'on' : ''}`} role="status" aria-live="polite">{toast}</div>
