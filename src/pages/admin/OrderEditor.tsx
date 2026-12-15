@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { NEXT_STATUSES, changeOrderStatus, getOrderForStaff, markCashCollected } from '../../features/admin/api';
-import { STATUS_LABEL, isRefundDue, isUnpaidOnline, statusLabel, type OrderStatus } from '../../features/orders/api';
+import { STATUS_LABEL, isRefundDue, isRefundedUnsent, isUnpaidOnline, statusLabel, type OrderStatus } from '../../features/orders/api';
 import { OrderView, type FullOrder } from '../../features/orders/OrderView';
 import { Loading, Notice, useAction } from '../../components/admin/common';
 import { Link } from '../../router.jsx';
@@ -103,6 +103,7 @@ export default function OrderEditor({ id }: { id: string }) {
   const order = query.data as FullOrder | null | undefined;
   const payment = order?.payments[0];
   const unpaid = Boolean(order && isUnpaidOnline(order));
+  const refunded = Boolean(order && isRefundedUnsent(order));
 
   const delayed = useDelayedChange(id, ({ status, reason: why }) => {
     void action.run(() => changeOrderStatus(id, status, why), `Order is now ${STATUS_LABEL[status].toLowerCase()}.`);
@@ -147,9 +148,10 @@ export default function OrderEditor({ id }: { id: string }) {
               <h2 className="serif">Next step</h2>
               {NEXT_STATUSES[order.status].length === 0 && <p className="muted">This order is finished.</p>}
               {unpaid && <p>The customer has not paid yet. Do not send anything. If they do not pay within 30 minutes, the order is cancelled and the stock goes back on sale by itself.</p>}
+              {refunded && <p><strong>This order was refunded.</strong> Do not send anything. Cancel it to put the stock back on sale.</p>}
               {isRefundDue(order) && <p><strong>Refund due.</strong> The customer paid online for this order. Open payment {payment?.razorpay_payment_id} in your Razorpay dashboard and choose Refund. This page updates by itself afterwards.</p>}
               <div className="form-actions">
-                {NEXT_STATUSES[order.status].filter((s) => s !== 'cancelled' && !unpaid).map((s) => (
+                {NEXT_STATUSES[order.status].filter((s) => s !== 'cancelled' && !unpaid && !refunded).map((s) => (
                   <button key={s} type="button" className="btn btn-primary" disabled={busy} onClick={() => change(s)}>{ACTION_LABEL[s]}</button>
                 ))}
                 {NEXT_STATUSES[order.status].includes('cancelled') && !cancelling && (

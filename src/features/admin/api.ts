@@ -262,7 +262,11 @@ export async function changeOrderStatus(id: string, status: OrderStatus, cancelR
     .eq('id', id)
     .select('id')
     .single();
-  if (error) fail(error);
+  if (error) {
+    // Our own order rules explain themselves; a raw constraint error does not.
+    if (error.code === '23514' && !error.message.startsWith('new row')) throw new FriendlyError(error.message);
+    fail(error);
+  }
 }
 
 export async function markCashCollected(orderId: string) {

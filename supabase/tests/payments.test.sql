@@ -1,7 +1,7 @@
 -- Online payments: holding stock, recording payments once, expiry and late payments. Run with: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(47);
+select plan(53);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'admin@pay.test'),
@@ -91,6 +91,14 @@ select public.record_razorpay_refund('pay_1', 246100);
 select public.record_razorpay_refund('pay_1', 46150);
 select is((select status || '/' || refunded_amount from public.payments where razorpay_payment_id = 'pay_1'), 'refunded/2461.00', 'a full refund is recorded, and an old message cannot undo it');
 
+-- A refunded order can only be cancelled (the first order is confirmed, then fully refunded)
+select throws_ok($$update public.orders set status = 'processing' where id = (select id from o where n = 1)$$, '23514', 'This order was refunded. Cancel it to put the stock back.', 'a refunded order cannot be packed');
+update public.payments set status = 'partially_refunded', refunded_amount = 100 where razorpay_payment_id = 'pay_1';
+select lives_ok($$update public.orders set status = 'processing' where id = (select id from o where n = 1)$$, 'a partly refunded order can be packed');
+update public.payments set status = 'refunded', refunded_amount = amount where razorpay_payment_id = 'pay_1';
+select throws_ok($$update public.orders set status = 'shipped' where id = (select id from o where n = 1)$$, '23514', 'This order was refunded. Cancel it to put the stock back.', 'a refunded order cannot be shipped');
+select is((select reserved_quantity from public.product_variants where sku = 'PAY-M'), 1, '...and its stock is still held');
+
 -- 2. The customer never pays
 delete from public.coupon_usage; update public.coupons set used_count = 0;
 insert into o values (2, pg_temp.online_order('PAYTEN'));
@@ -120,6 +128,10 @@ select public.finish_webhook_event('evt_1', 'Database was busy');
 select is(public.begin_webhook_event('evt_1', 'payment.captured', '{}'), true, 'a failed message is tried again');
 select public.finish_webhook_event('evt_1');
 select is(public.begin_webhook_event('evt_1', 'payment.captured', '{}'), false, 'a handled message is ignored');
+
+-- Cancelling the refunded first order
+select lives_ok($$update public.orders set status = 'cancelled' where id = (select id from o where n = 1)$$, 'a refunded order can be cancelled');
+select is((select reserved_quantity from public.product_variants where sku = 'PAY-M'), 0, '...which puts its stock back');
 
 select * from finish();
 rollback;

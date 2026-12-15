@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../../lib/supabase/client', () => ({ supabase: null }));
-const { isRefundDue, isUnpaidOnline, statusLabel } = await import('./api');
+const { isRefundDue, isRefundedUnsent, isUnpaidOnline, statusLabel } = await import('./api');
 
 type Facts = Parameters<typeof statusLabel>[0];
 const order = (status: Facts['status'], method: Facts['payment_method'], pay: string): Facts =>
@@ -13,6 +13,17 @@ describe('order labels', () => {
   });
   it('a COD order is never "unpaid online"', () => expect(isUnpaidOnline(order('pending', 'cod', 'pending'))).toBe(false));
   it('a paid online order shows its normal status', () => expect(statusLabel(order('pending', 'razorpay', 'paid'))).toBe('Order placed'));
+});
+
+describe('refunded before it was sent', () => {
+  it.each([
+    ['new order, refunded', order('pending', 'razorpay', 'refunded'), true],
+    ['being packed, refunded', order('processing', 'razorpay', 'refunded'), true],
+    ['being packed, partly refunded', order('processing', 'razorpay', 'partially_refunded'), false],
+    ['being packed, paid', order('processing', 'razorpay', 'paid'), false],
+    ['already shipped, refunded', order('shipped', 'razorpay', 'refunded'), false],
+    ['already cancelled, refunded', order('cancelled', 'razorpay', 'refunded'), false],
+  ])('%s', (_, o, expected) => expect(isRefundedUnsent(o)).toBe(expected));
 });
 
 describe('refund due', () => {

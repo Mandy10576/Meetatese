@@ -27,6 +27,10 @@ export const isUnpaidOnline = (o: PaymentFacts) =>
 export const isRefundDue = (o: PaymentFacts) =>
   ['cancelled', 'returned'].includes(o.status) && o.payment_method === 'razorpay' && ['paid', 'partially_refunded'].includes(o.payments[0]?.status ?? '');
 
+/** The money went back before the order was sent, so it can only be cancelled. */
+export const isRefundedUnsent = (o: PaymentFacts) =>
+  ['pending', 'confirmed', 'processing'].includes(o.status) && o.payment_method === 'razorpay' && o.payments[0]?.status === 'refunded';
+
 export const statusLabel = (o: PaymentFacts) => (isUnpaidOnline(o) ? 'Awaiting payment' : STATUS_LABEL[o.status]);
 
 function client() {
