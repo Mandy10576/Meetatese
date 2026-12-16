@@ -16,12 +16,13 @@ const NAV = [
   { label: 'Shop All', to: '/shop' },
   { label: 'Our Fabric', to: '/fabric' },
   { label: 'Our Story', to: '/about' },
+  { label: 'Contact Us', to: '/contact' },
 ];
 
 export default function Header({ path }) {
   const { count, setOpen } = useCart();
   const { user, isStaff } = useAuth();
-  // Signed-in staff also get a link to the admin panel, after Our Story.
+  // Signed-in staff also get a link to the admin panel, after Contact Us.
   const nav = isStaff ? [...NAV, { label: 'Admin Panel', to: '/admin' }] : NAV;
   const wishlist = useWishlist();
   const { products } = useCatalog();

@@ -12,6 +12,7 @@ import { RequireAuth } from '../../routes/guards';
 import { useAuth } from '../../features/auth/AuthContext';
 import { Link } from '../../router.jsx';
 import Logo from '../../components/Logo.jsx';
+import NotificationCenter from '../../components/admin/NotificationCenter';
 import '../../admin.css';
 
 const TABS = [
@@ -48,6 +49,7 @@ export default function AdminApp({ path }: { path: string }) {
       <header className="admin-bar">
         <Link to="/admin" className="logo" aria-label="Meet at Ease staff area"><Logo /></Link>
         {isStaff && <span className="role-tag">{isAdmin ? 'Administrator' : 'Staff'}</span>}
+        {isStaff && <NotificationCenter path={path} />}
         <Link to="/" className="link-btn">View shop</Link>
         <Link to="/account" className="link-btn">Account</Link>
       </header>

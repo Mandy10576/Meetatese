@@ -135,6 +135,15 @@ body {
 .brand-col { max-width: 320px; }
 .footer h4 { color: var(--text); font-weight: 500; letter-spacing: .2em; font-size: 11px; }
 .pay { border-radius: var(--r); border-color: var(--border); background: var(--paper); }
+/* "Secured by Razorpay" badge beside the card and UPI marks */
+.pays { flex-wrap: wrap; }
+.pay-razorpay { display: flex; align-items: center; gap: 6px; padding-inline: 12px; font-weight: 500; letter-spacing: 0; color: #fff; background: #072654; border-color: #072654; box-shadow: 0 2px 8px rgba(7, 38, 84, .22); }
+.pay-razorpay span { opacity: .85; }
+.pay-razorpay svg { color: #3395ff; }
+.pay-razorpay b { font-weight: 700; font-style: italic; letter-spacing: .01em; color: #fff; }
+/* Phones: the Razorpay badge on its own line, the four marks together below it */
+.pays-break { display: none; }
+@media (max-width: 520px) { .pays-break { display: block; flex-basis: 100%; height: 0; } }
 
 /* ---------- Shop ---------- */
 .filter-toggle, .sort select { border-radius: var(--r); background: transparent; border: 1px solid var(--border); }
@@ -424,7 +433,7 @@ img.pimg { object-fit: cover; }
 .legal-address { font-style: normal; background: var(--surface); padding: 18px 20px; line-height: 1.8; overflow-wrap: anywhere; }
 .contact-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .contact-cards li { background: var(--paper); border: 1px solid var(--border); padding: 20px; display: grid; gap: 6px; align-content: start; }
-.contact-cards a { font-family: var(--serif); font-size: 20px; overflow-wrap: anywhere; }
+.contact-cards a { font-family: var(--sans); font-weight: 500; font-size: 17px; letter-spacing: .01em; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
 .contact-cards p { font-size: 13px; }
 .legal-links { display: grid; gap: 8px; }
 @media (max-width: 720px) { .contact-cards { grid-template-columns: minmax(0, 1fr); } }

@@ -53,6 +53,8 @@ export default function Footer() {
       <div className="wrap footer-bottom">
         <span>© {new Date().getFullYear()} Meet at Ease · Rajkamal Emporium, Surat</span>
         <div className="pays" aria-label="Accepted payments">
+          <span className="pay pay-razorpay" role="img" aria-label="Payments secured by Razorpay"><svg width="11" height="13" viewBox="0 0 11 13" aria-hidden="true"><rect x=".5" y="5.5" width="10" height="7" rx="1.5" fill="currentColor" /><path d="M2.8 5.5V3.9a2.7 2.7 0 0 1 5.4 0v1.6" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg><span>Secured by</span> <b>Razorpay</b></span>
+          <span className="pays-break" aria-hidden="true" />
           <PayIcon type="upi" /><PayIcon type="visa" /><PayIcon type="mc" /><PayIcon type="rupay" />
         </div>
       </div>
