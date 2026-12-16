@@ -64,3 +64,16 @@ export function timeAgo(iso: string, now = Date.now()): string {
   if (s < 7 * 86400) return `${Math.floor(s / 86400)} day${s < 2 * 86400 ? '' : 's'} ago`;
   return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }
+
+/**
+ * How many unread notices arrived since this person last looked, ready to show: "5", or "30+" when more arrived
+ * than the list holds. null when there are none. null lastSeen = first visit, so everything unread counts.
+ */
+export function missedCount(data: { items: Pick<Notice, 'created_at' | 'read_at'>[]; unread: number }, lastSeen: string | null): string | null {
+  if (!lastSeen) return data.unread ? String(data.unread) : null;
+  const since = Date.parse(lastSeen);
+  const missed = data.items.filter((n) => !n.read_at && Date.parse(n.created_at) > since).length;
+  if (!missed) return null;
+  // Everything listed is new and more is unread beyond the list, so the exact number is not known.
+  return missed === data.items.length && data.unread > missed ? `${missed}+` : String(missed);
+}

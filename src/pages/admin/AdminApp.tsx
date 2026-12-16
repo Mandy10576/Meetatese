@@ -42,14 +42,14 @@ function page(path: string): ReactElement {
 
 /** The staff area has its own layout, separate from the shop. */
 export default function AdminApp({ path }: { path: string }) {
-  const { isAdmin, isStaff } = useAuth();
+  const { user, isAdmin, isStaff } = useAuth();
   if (path === '/admin/login') return <AdminLogin />;
   return (
     <div className="admin">
       <header className="admin-bar">
         <Link to="/admin" className="logo" aria-label="Meet at Ease staff area"><Logo /></Link>
         {isStaff && <span className="role-tag">{isAdmin ? 'Administrator' : 'Staff'}</span>}
-        {isStaff && <NotificationCenter path={path} />}
+        {isStaff && user && <NotificationCenter key={user.id} path={path} userId={user.id} />}
         <Link to="/" className="link-btn">View shop</Link>
         <Link to="/account" className="link-btn">Account</Link>
       </header>

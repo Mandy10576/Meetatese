@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../../lib/supabase/client', () => ({ supabase: null }));
-const { noticeLink, noticeTone, timeAgo } = await import('./notifications');
+const { missedCount, noticeLink, noticeTone, timeAgo } = await import('./notifications');
 
 describe('noticeLink', () => {
   it('opens the order for order news', () => {
@@ -40,5 +40,23 @@ describe('timeAgo', () => {
   });
   it('never shows a time in the future', () => {
     expect(ago(-60)).toBe('just now');
+  });
+});
+
+describe('missedCount', () => {
+  const at = (h: number, read = false) => ({ created_at: `2026-12-15T${String(h).padStart(2, '0')}:00:00Z`, read_at: read ? '2026-12-15T23:00:00Z' : null });
+  it('counts everything unread on the first visit', () => {
+    expect(missedCount({ items: [at(12), at(10), at(8, true)], unread: 2 }, null)).toBe('2');
+  });
+  it('counts only unread notices newer than the last visit', () => {
+    expect(missedCount({ items: [at(12), at(11, true), at(10), at(8)], unread: 3 }, at(9).created_at)).toBe('2');
+    expect(missedCount({ items: [at(12), at(10)], unread: 2 }, at(12).created_at)).toBeNull();
+  });
+  it('does not claim an exact number when more arrived than the list holds', () => {
+    expect(missedCount({ items: [at(12), at(11)], unread: 45 }, at(9).created_at)).toBe('2+');
+  });
+  it('is null when there is nothing', () => {
+    expect(missedCount({ items: [], unread: 0 }, at(9).created_at)).toBeNull();
+    expect(missedCount({ items: [], unread: 0 }, null)).toBeNull();
   });
 });
