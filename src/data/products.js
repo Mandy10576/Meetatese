@@ -68,11 +68,12 @@ export const valueProps = [
   { icon: 'shell', title: 'Natural Mother of Pearl Buttons', text: 'Real mother-of-pearl, no plastic' },
 ];
 
-// Garment measurements in inches (chest, shoulder, sleeve, length)
+// Garment measurements in inches, from the Meet at Ease size chart (v2).
+// null = not measured yet; the size guide hides that size and asks the customer to message us.
 export const measurements = {
-  S: { Chest: 40, Shoulder: 17.5, Sleeve: 24.5, Length: 28.5 },
-  M: { Chest: 42, Shoulder: 18, Sleeve: 25, Length: 29.5 },
-  L: { Chest: 44, Shoulder: 18.5, Sleeve: 25.5, Length: 30.5 },
-  XL: { Chest: 46, Shoulder: 19, Sleeve: 26, Length: 31.5 },
-  XXL: { Chest: 48, Shoulder: 19.5, Sleeve: 26.5, Length: 32.5 },
+  S: { Length: 28, Chest: 41, Shoulder: 17.5, Sleeve: 25 },
+  M: { Length: 28.5, Chest: 43, Shoulder: 18, Sleeve: 25.25 },
+  L: { Length: 29, Chest: 45, Shoulder: 18.5, Sleeve: 25.5 },
+  XL: { Length: 29.5, Chest: 47, Shoulder: 19.25, Sleeve: 25.75 },
+  XXL: null,
 };

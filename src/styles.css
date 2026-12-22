@@ -305,6 +305,48 @@ tbody th { font-weight: 600; }
 tr.sel { background: var(--surface); }
 .model-ref { margin-top: 22px; background: var(--surface); padding: 16px; font-size: 14px; }
 .model-ref p { color: var(--muted); margin-top: 4px; }
+/* Size guide pop-up */
+.modal-card.sg-card { width: min(880px, 100%); }
+.sg-tabs { display: flex; gap: 26px; border-bottom: 1px solid var(--border); margin-right: 36px; }
+.sg-tabs button { padding: 4px 0 12px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.sg-tabs button.on { color: var(--text); border-bottom-color: var(--text); font-weight: 600; }
+.sg-intro { color: var(--muted); font-size: 14px; margin: 16px 0 6px; }
+.sg-grid { display: grid; gap: 28px; align-items: start; }
+@media (min-width: 760px) { .sg-grid { grid-template-columns: minmax(0, 1fr) 230px; } }
+.sg-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sg-bar .seg { margin-block: 14px; }
+.modal-card .sg-title { font-family: inherit; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; margin: 0; }
+.sg-main > .sg-title { margin: 18px 0 6px; }
+.sg-table { border: 1px solid var(--border); }
+.sg-table thead th { color: var(--text); font-weight: 600; font-size: 13px; background: var(--surface); }
+.sg-table tbody th { text-align: left; white-space: nowrap; padding-left: 12px; }
+.sg-table thead th:first-child { text-align: left; padding-left: 12px; }
+.sg-table .sel { background: var(--surface); font-weight: 700; }
+.sg-table thead th.sel { background: var(--text); color: #fff; }
+.sg-key { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--text); color: #fff; font-size: 11px; font-weight: 600; margin-right: 8px; vertical-align: 1px; flex: none; }
+.sg-note { font-size: 13px; color: var(--muted); margin-top: 12px; line-height: 1.55; }
+.sg-note a, .sg-tip a { text-decoration: underline; color: var(--text); }
+.sg-how { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 14px; }
+.sg-how li { display: flex; gap: 4px; align-items: flex-start; }
+.sg-how li .sg-key { margin-top: 1px; }
+.sg-how p { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.sg-tip { margin-top: 20px; background: var(--surface); padding: 16px; font-size: 14px; display: grid; gap: 8px; border-radius: 3px; }
+.sg-fig { margin: 0; background: var(--surface); border-radius: 3px; padding: 16px; display: grid; place-items: center; }
+.sg-fig svg { width: 100%; max-width: 210px; height: auto; }
+.sg-shirt path { fill: #fff; stroke: var(--text); stroke-width: 1.4; stroke-linejoin: round; }
+.sg-shirt path:not(:first-child) { fill: none; }
+.sg-shirt circle { fill: var(--text); }
+.sg-lines path { fill: none; stroke: #B8862E; stroke-width: 1.6; stroke-dasharray: 4 3; }
+.sg-mark circle { fill: var(--text); }
+.sg-mark text { fill: #fff; font: 600 10px/1 system-ui, sans-serif; }
+@media (max-width: 759px) { .sg-fig { padding: 10px; } .sg-fig svg { max-width: 150px; } }
+/* Returns page: costs at a glance */
+.fee-table { border: 1px solid var(--border); background: var(--paper, #fff); margin-bottom: 10px; }
+.fee-table th, .fee-table td { text-align: left; padding: 14px 16px; }
+.fee-table thead th { background: var(--surface); color: var(--text); font-weight: 600; }
+.fee-table tbody th { font-weight: 500; }
+.fee-table td { white-space: nowrap; font-weight: 600; width: 1%; }
+.fee-table td small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
 
 /* Cart drawer */
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(100vw, 440px); background: var(--bg); z-index: 100; display: flex; flex-direction: column; transform: translateX(100%); transition: transform .45s var(--ease); visibility: hidden; box-shadow: -20px 0 50px rgba(0, 0, 0, .08); }

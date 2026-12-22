@@ -227,6 +227,13 @@ export function RefundCancellation() {
             <li>Exchanges depend on stock. If your choice is unavailable, we will contact you with the options.</li>
           </ul>
         )],
+        ['Fees', (
+          <ul className="legal-list">
+            <li><strong>Exchange</strong> for another size or colour: a flat fee of <strong>{formatINR(P.exchangeFee)} per item</strong>, paid before we arrange the pickup. It covers the pickup and delivery of your new piece.</li>
+            <li><strong>Return for a refund</strong>: a flat fee of <strong>{formatINR(P.refundFee)} per item</strong>, deducted from your refund. It covers the pickup.</li>
+            <li><strong>Damaged, defective or wrong item</strong>: no fee, if reported as explained below.</li>
+          </ul>
+        )],
         ['Eligibility', (
           <>
             <p>A return or exchange is accepted only if:</p>
@@ -249,7 +256,7 @@ export function RefundCancellation() {
           <ul className="legal-list">
             <li>We issue a refund only after the item reaches our warehouse and passes a quality check.</li>
             <li>We start your refund within {P.refundHours} hours of receiving the item. It can take up to {P.refundBankDays} business days to appear in your account.</li>
-            <li>A {P.refundFeePercent}% transaction charge is deducted from every refund.</li>
+            <li>A flat fee of {formatINR(P.refundFee)} per item is deducted from every refund.</li>
             <li>For Cash on Delivery orders, a further {formatINR(P.codFee)} is deducted, because this amount is charged to us for collecting the cash.</li>
             <li>Prepaid orders are refunded to the original payment method. Cash on Delivery orders are refunded to your bank account or UPI ID.</li>
             <li>Shipping and Cash on Delivery charges are non-refundable.</li>

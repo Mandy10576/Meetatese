@@ -207,7 +207,7 @@ function ProductView({ product, products, query }) {
             <div className="opt" id="size-group">
               <div className="opt-row">
                 <p className="opt-label">Size{size && <>: <strong>{size}</strong></>}</p>
-                <button className="link-btn" onClick={() => setGuide(true)}><Icon name="ruler" size={17} /> Size &amp; Fit Guide</button>
+                <button className="link-btn" onClick={() => setGuide(true)}><Icon name="ruler" size={17} /> Size Chart</button>
               </div>
               <div className="sizes" role="radiogroup" aria-label="Size">
                 {product.sizes.map((s) => {

@@ -43,6 +43,21 @@ export default function Returns() {
         </ul>
 
         <section>
+          <h2 className="serif">Costs at a glance</h2>
+          <div className="table-wrap">
+            <table className="fee-table">
+              <thead><tr><th scope="col">What you want</th><th scope="col">Cost per item</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Exchange for another size or colour</th><td>{formatINR(P.exchangeFee)}</td></tr>
+                <tr><th scope="row">Return for a refund</th><td>{formatINR(P.refundFee)}<small>taken from your refund</small></td></tr>
+                <tr><th scope="row">Damaged, defective or wrong item</th><td><strong>Free</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="muted">The fee includes the pickup we arrange from your door, and for an exchange, delivery of your new piece.</p>
+        </section>
+
+        <section>
           <h2 className="serif">How to start</h2>
           <p>Contact us with your <strong>order ID</strong> and tell us whether you would like a refund or an exchange. For an exchange, include the size or colour you want.</p>
           <Contact />
@@ -59,7 +74,7 @@ export default function Returns() {
           <div className="policy-note">
             <h3>Refund deductions</h3>
             <ul>
-              <li>A {P.refundFeePercent}% transaction charge is deducted from every refund.</li>
+              <li>A flat fee of {formatINR(P.refundFee)} per item is deducted from every refund.</li>
               <li>Cash on Delivery orders have a further {formatINR(P.codFee)} deducted.</li>
               <li>Prepaid orders are refunded to the original payment method. Cash on Delivery orders are refunded by UPI or bank transfer.</li>
             </ul>
@@ -70,6 +85,7 @@ export default function Returns() {
           <h2 className="serif">Exchange process</h2>
           <Steps items={[
             ['Request', 'Send us your order ID with the new size or colour.'],
+            ['Pay the exchange fee', `We send you a UPI or payment link for the ${formatINR(P.exchangeFee)} exchange fee per item.`],
             ['Pickup', 'We coordinate a pickup within 1–2 days.'],
             ['Replacement', 'Your new piece is shipped and usually arrives in 5–7 days. Allow up to 10 days in total.'],
           ]} />
@@ -100,7 +116,8 @@ export default function Returns() {
           <h2 className="serif">Common questions</h2>
           <Accordion items={[
             { title: 'When does the return window begin?', content: <p>On the day your order is marked delivered by the courier.</p> },
-            { title: 'Can I exchange for a different size?', content: <p>Yes, subject to stock. Check the size guide on the product page before you choose.</p> },
+            { title: 'Is there a fee for exchanges or returns?', content: <p>Yes. An exchange for another size or colour costs {formatINR(P.exchangeFee)} per item. A return for a refund costs {formatINR(P.refundFee)} per item, which we deduct from your refund. Both include the pickup. There is no fee if the item arrived damaged, defective or wrong.</p> },
+            { title: 'Can I exchange for a different size?', content: <p>Yes, subject to stock. Check the size chart on the product page before you choose.</p> },
             { title: 'Which size should I pick?', content: <p>Our <Link to="/shop"><u>product pages</u></Link> include garment measurements in inches and centimetres.</p> },
           ]} />
         </section>
