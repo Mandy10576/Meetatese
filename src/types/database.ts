@@ -1205,6 +1205,7 @@ export type Database = {
       store_settings: {
         Row: {
           cod_enabled: boolean
+          cod_fee: number
           free_shipping_threshold: number
           id: boolean
           online_enabled: boolean
@@ -1213,6 +1214,7 @@ export type Database = {
         }
         Insert: {
           cod_enabled?: boolean
+          cod_fee?: number
           free_shipping_threshold?: number
           id?: boolean
           online_enabled?: boolean
@@ -1221,6 +1223,7 @@ export type Database = {
         }
         Update: {
           cod_enabled?: boolean
+          cod_fee?: number
           free_shipping_threshold?: number
           id?: boolean
           online_enabled?: boolean

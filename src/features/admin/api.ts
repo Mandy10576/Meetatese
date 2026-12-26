@@ -310,7 +310,7 @@ export async function deleteCoupon(id: string) {
 export async function saveSettings(v: SettingsValues) {
   const { error } = await client()
     .from('store_settings')
-    .update({ free_shipping_threshold: v.freeShippingThreshold, shipping_fee: v.shippingFee, cod_enabled: v.codEnabled, online_enabled: v.onlineEnabled })
+    .update({ cod_fee: v.codFee, cod_enabled: v.codEnabled, online_enabled: v.onlineEnabled })
     .eq('id', true)
     .select('id')
     .single();

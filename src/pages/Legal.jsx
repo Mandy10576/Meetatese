@@ -1,6 +1,13 @@
 import { Link } from '../router.jsx';
 import { BUSINESS as B, POLICY as P } from '../data/policy.js';
 import { formatINR } from '../data/products.js';
+import { useSettings } from '../features/settings/useSettings.ts';
+
+// "Prepaid orders ship free. Cash on Delivery orders carry a flat ₹150 fee", using the live setting.
+function useShippingTerms() {
+  const { codFee } = useSettings();
+  return codFee > 0 ? `a flat fee of ${formatINR(codFee)} per order` : 'no extra fee';
+}
 
 const Mail = () => <a href={`mailto:${B.email}`}>{B.email}</a>;
 const Phone = () => <a href={`tel:${B.phoneHref}`}>{B.phone}</a>;
@@ -36,6 +43,7 @@ const Business = () => (
 
 /* ------------------------------------------------------------------ Terms */
 export function Terms() {
+  const codTerms = useShippingTerms();
   return (
     <LegalPage
       title="Terms &" accent="Conditions"
@@ -61,9 +69,9 @@ export function Terms() {
         ['Delivery and shipping', (
           <>
             <ul className="legal-list">
-              <li>We ship to most serviceable PIN codes across India.</li>
+              <li>We ship to most serviceable PIN codes across India. Prepaid (online) orders ship free.</li>
               <li>In-stock items are usually dispatched within 1 business day of your order and delivered within 5–7 business days.</li>
-              <li>Cash on Delivery is available only on PIN codes our courier partners serve, and may carry a nominal charge shown at checkout. If you refuse a confirmed Cash on Delivery order, we may decline Cash on Delivery or other service on your future orders.</li>
+              <li>Cash on Delivery is available only on PIN codes our courier partners serve, and carries {codTerms}, shown at checkout. If you refuse a confirmed Cash on Delivery order, we may decline Cash on Delivery or other service on your future orders.</li>
               <li>Where our courier partner supports it, we send you a tracking link by email or SMS.</li>
               <li>Delivery times are estimates and are not guaranteed, because they depend on courier partners and events outside our control.</li>
               <li>Shipping and Cash on Delivery charges are non-refundable.</li>
@@ -283,6 +291,7 @@ export function RefundCancellation() {
 
 /* --------------------------------------------------------------- Shipping */
 export function Shipping() {
+  const codTerms = useShippingTerms();
   return (
     <LegalPage
       title="Shipping" accent="Policy"
@@ -301,8 +310,8 @@ export function Shipping() {
         )],
         ['Shipping charges', (
           <ul className="legal-list">
-            <li>Any shipping charge is shown at checkout before you pay. Orders above the free-shipping amount shown on our website ship free.</li>
-            <li>Cash on Delivery is available on serviceable PIN codes, and may carry a nominal charge, shown at checkout.</li>
+            <li><strong>Prepaid orders</strong> (UPI, cards and netbanking) ship free, whatever the order value.</li>
+            <li><strong>Cash on Delivery orders</strong> are available on serviceable PIN codes and carry {codTerms}, shown at checkout before you place the order.</li>
             <li>Shipping and Cash on Delivery charges are non-refundable.</li>
           </ul>
         )],

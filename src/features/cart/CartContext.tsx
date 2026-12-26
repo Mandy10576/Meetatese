@@ -2,7 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { supabase } from '../../lib/supabase/client';
 import { useAuth } from '../auth/AuthContext';
 import { useCatalog } from '../catalog/CatalogContext';
-import { useSettings } from '../settings/useSettings';
 import type { StoreProduct, Variant } from '../catalog/types';
 import { fetchCartRows, getCartId, setCartQuantity } from './api';
 
@@ -27,8 +26,6 @@ interface CartValue {
   discount: number;
   total: number;
   code: string | null;
-  remaining: number;
-  progress: number;
   /** True once a signed-in user's saved cart has loaded. */
   ready: boolean;
   /** Changes whenever the saved cart changes, so other screens can refetch. */
@@ -74,7 +71,6 @@ const keyOf = (i: { productId: string | number; color: string; size: string }) =
 export function CartProvider({ children }: { children: ReactNode }) {
   const { products, isSample, loading: catalogLoading } = useCatalog();
   const { user, loading: authLoading } = useAuth();
-  const settings = useSettings();
   // Signed-in shoppers have a saved cart; guests keep theirs in this browser.
   const serverMode = Boolean(supabase && user && !isSample);
 
@@ -253,16 +249,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [serverMode, lines.length, quoteCoupon]);
 
   const total = Math.max(0, subtotal - discount);
-  const remaining = Math.max(0, settings.freeShippingThreshold - total);
 
   const value = useMemo<CartValue>(() => ({
-    lines, count, subtotal, discount, total, code, remaining,
-    progress: Math.min(1, total / (settings.freeShippingThreshold || 1)),
+    lines, count, subtotal, discount, total, code,
     ready, version, open, setOpen, addItem, setQty, removeItem, applyCode,
     clearCode: () => { setCode(null); setDiscount(0); },
     reloadCart: () => setReload((n) => n + 1),
     toast, showToast,
-  }), [lines, count, subtotal, discount, total, code, remaining, settings.freeShippingThreshold, ready, version, open, addItem, setQty, removeItem, applyCode, toast, showToast]);
+  }), [lines, count, subtotal, discount, total, code, ready, version, open, addItem, setQty, removeItem, applyCode, toast, showToast]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

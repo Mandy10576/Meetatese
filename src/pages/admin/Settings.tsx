@@ -13,14 +13,13 @@ function SettingsForm({ current }: { current: StoreSettings }) {
   const queries = useQueryClient();
   const { register, handleSubmit, formState: { errors } } = useForm<SettingsValues>({
     resolver: zodResolver(settingsSchema),
-    defaultValues: { freeShippingThreshold: current.freeShippingThreshold, shippingFee: current.shippingFee, codEnabled: current.codEnabled, onlineEnabled: current.onlineEnabled },
+    defaultValues: { codFee: current.codFee, codEnabled: current.codEnabled, onlineEnabled: current.onlineEnabled },
   });
   return (
     <form className="panel form" noValidate onSubmit={handleSubmit(async (v) => { if (await action.run(() => saveSettings(v), 'Settings saved.')) await queries.invalidateQueries({ queryKey: SETTINGS_KEY }); })}>
       <h2 className="serif">Shipping and payment</h2>
       <div className="form-grid">
-        <Field label="Free shipping from (₹)" hint="Orders at or above this amount ship free." type="number" inputMode="decimal" error={errors.freeShippingThreshold?.message} {...register('freeShippingThreshold')} />
-        <Field label="Shipping charge below that (₹)" type="number" inputMode="decimal" error={errors.shippingFee?.message} {...register('shippingFee')} />
+        <Field label="Cash on Delivery fee (₹)" hint="One flat charge added to every Cash on Delivery order. Prepaid orders always ship free." type="number" inputMode="decimal" error={errors.codFee?.message} {...register('codFee')} />
       </div>
       <label className="check-row"><input type="checkbox" {...register('codEnabled')} /> Accept Cash on Delivery</label>
       <label className="check-row"><input type="checkbox" {...register('onlineEnabled')} /> Accept online payment (UPI, cards and netbanking)</label>

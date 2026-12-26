@@ -47,6 +47,9 @@ export default function Checkout() {
   const blocked = (data?.issues.length ?? 0) > 0;
   const accepted: PaymentMethod[] = [...(data?.online_enabled ? ['razorpay' as const] : []), ...(data?.cod_enabled ? ['cod' as const] : [])];
   const method = chosen && accepted.includes(chosen) ? chosen : accepted[0];
+  // The quote has no payment method, so it never includes the Cash on Delivery fee. place_order adds it on the server.
+  const codFee = Number(data?.cod_fee ?? 0);
+  const total = Number(data?.total ?? 0) + (method === 'cod' ? codFee : 0);
 
   const saveNew = async (values: AddressValues) => {
     await saveAddress(userId, values);
@@ -165,13 +168,13 @@ export default function Checkout() {
                 <li>
                   <label className={!data.online_enabled ? 'off' : method === 'razorpay' ? 'on' : ''}>
                     <input type="radio" name="payment" checked={method === 'razorpay'} disabled={!data.online_enabled || placing} onChange={() => setChosen('razorpay')} />
-                    <span><strong>UPI, cards and netbanking</strong>{data.online_enabled ? 'Pay securely now through Razorpay.' : 'Coming soon.'}</span>
+                    <span><strong>UPI, cards and netbanking</strong>{data.online_enabled ? 'Pay securely now through Razorpay. Free shipping.' : 'Coming soon.'}</span>
                   </label>
                 </li>
                 <li>
                   <label className={!data.cod_enabled ? 'off' : method === 'cod' ? 'on' : ''}>
                     <input type="radio" name="payment" checked={method === 'cod'} disabled={!data.cod_enabled || placing} onChange={() => setChosen('cod')} />
-                    <span><strong>Cash on Delivery</strong>{data.cod_enabled ? 'Pay the courier when your order arrives.' : 'Not available right now.'}</span>
+                    <span><strong>Cash on Delivery</strong>{data.cod_enabled ? `Pay the courier when your order arrives.${codFee > 0 ? ` ${formatINR(codFee)} Cash on Delivery fee.` : ''}` : 'Not available right now.'}</span>
                   </label>
                 </li>
               </ul>
@@ -201,12 +204,13 @@ export default function Checkout() {
             <dl className="totals">
               <div><dt>Subtotal</dt><dd>{formatINR(data.subtotal)}</dd></div>
               {data.discount > 0 && <div className="disc"><dt>Discount ({data.coupon_code}) <button type="button" className="link-btn" onClick={cart.clearCode}>remove</button></dt><dd>−{formatINR(data.discount)}</dd></div>}
-              <div><dt>Shipping</dt><dd>{data.shipping > 0 ? formatINR(data.shipping) : 'Free'}</dd></div>
-              <div className="grand"><dt>Total <small>(incl. taxes)</small></dt><dd>{formatINR(data.total)}</dd></div>
+              <div><dt>Shipping</dt><dd>Free</dd></div>
+              {method === 'cod' && codFee > 0 && <div><dt>Cash on Delivery fee</dt><dd>{formatINR(codFee)}</dd></div>}
+              <div className="grand"><dt>Total <small>(incl. taxes)</small></dt><dd>{formatINR(total)}</dd></div>
             </dl>
-            {data.shipping > 0 && <p className="muted small">Free shipping on orders of {formatINR(data.free_shipping_threshold)} or more.</p>}
+            {data.cod_enabled && data.online_enabled && codFee > 0 && <p className="muted small">{method === 'cod' ? `Pay online and save the ${formatINR(codFee)} Cash on Delivery fee.` : 'Prepaid orders ship free.'}</p>}
             <button type="button" className="btn btn-primary btn-block btn-lg" disabled={!addressId || blocked || placing || !method || adding} onClick={() => void place()}>
-              {placing ? (method === 'razorpay' ? 'Opening secure payment…' : 'Placing your order…') : `${method === 'razorpay' ? 'Pay' : 'Place order ·'} ${formatINR(data.total)}`}
+              {placing ? (method === 'razorpay' ? 'Opening secure payment…' : 'Placing your order…') : `${method === 'razorpay' ? 'Pay' : 'Place order ·'} ${formatINR(total)}`}
             </button>
             {!addressId && <p className="muted small">Choose a delivery address to continue.</p>}
             {!method && <p className="muted small">We are not taking orders right now. Please check back soon.</p>}

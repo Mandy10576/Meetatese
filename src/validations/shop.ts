@@ -20,8 +20,7 @@ export const couponSchema = z
   .refine((v) => v.discountType !== 'percentage' || v.discountValue <= 100, { message: 'A percentage cannot be more than 100.', path: ['discountValue'] });
 
 export const settingsSchema = z.object({
-  freeShippingThreshold: amount('an amount'),
-  shippingFee: amount('an amount'),
+  codFee: amount('an amount'),
   codEnabled: z.boolean(),
   onlineEnabled: z.boolean(),
 });

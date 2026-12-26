@@ -32,8 +32,8 @@ end $$;
 create temp table r (n int primary key, v jsonb);
 insert into r values (1, pg_temp.order_as_carol('cod', 1, 'FIVE'));
 select is((select discount_total || '/' || grand_total from public.orders where id = ((select v from r where n = 1) ->> 'order_id')::uuid),
-  '131.00/2593.00', '5% of 2,625 is 131, not 131.25, and the total is 2,593');
-select is((select amount from public.payments where order_id = ((select v from r where n = 1) ->> 'order_id')::uuid), 2593.00::numeric, 'the payment asks for the same 2,593');
+  '131.00/2644.00', '5% of 2,625 is 131, not 131.25, and the total is 2,644 (with the 150 COD fee)');
+select is((select amount from public.payments where order_id = ((select v from r where n = 1) ->> 'order_id')::uuid), 2644.00::numeric, 'the payment asks for the same 2,644');
 insert into r values (2, pg_temp.order_as_carol('razorpay', 1, 'CAPPED'));
 select is((select discount_total from public.orders where id = ((select v from r where n = 2) ->> 'order_id')::uuid), 100.00::numeric, 'a capped discount is whole rupees too');
 

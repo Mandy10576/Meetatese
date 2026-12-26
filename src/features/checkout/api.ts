@@ -10,7 +10,7 @@ export interface QuoteIssue { variant_id: string; name: string; size: string; co
 export interface Quote {
   lines: QuoteLine[]; issues: QuoteIssue[];
   subtotal: number; discount: number; shipping: number; total: number;
-  coupon_code: string | null; coupon_error: string | null; free_shipping_threshold: number; cod_enabled: boolean; online_enabled: boolean;
+  coupon_code: string | null; coupon_error: string | null; cod_fee: number; cod_enabled: boolean; online_enabled: boolean;
 }
 
 export async function fetchQuote(coupon: string | null): Promise<Quote> {

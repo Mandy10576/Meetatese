@@ -9,7 +9,6 @@ export const COLORS = {
 export const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 export const COLLARS = ['Mandarin', 'Classic Spread'];
 export const FITS = ['Relaxed', 'Regular'];
-export const FREE_SHIPPING_THRESHOLD = 2999;
 
 // Gallery views, in order: drape / full shirt, fabric weave, collar, drape, stitching
 export const VIEWS = ['model', 'weave', 'collar', 'drape', 'stitch'];

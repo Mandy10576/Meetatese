@@ -33,7 +33,9 @@ export function OrderView({ order }: { order: FullOrder }) {
       <dl className="totals">
         <div><dt>Subtotal</dt><dd>{formatINR(Number(order.subtotal))}</dd></div>
         {Number(order.discount_total) > 0 && <div className="disc"><dt>Discount {order.coupon_code && `(${order.coupon_code})`}</dt><dd>−{formatINR(Number(order.discount_total))}</dd></div>}
-        <div><dt>Shipping</dt><dd>{Number(order.shipping_fee) > 0 ? formatINR(Number(order.shipping_fee)) : 'Free'}</dd></div>
+        {order.payment_method === 'cod' && Number(order.shipping_fee) > 0
+          ? <><div><dt>Shipping</dt><dd>Free</dd></div><div><dt>Cash on Delivery fee</dt><dd>{formatINR(Number(order.shipping_fee))}</dd></div></>
+          : <div><dt>Shipping</dt><dd>{Number(order.shipping_fee) > 0 ? formatINR(Number(order.shipping_fee)) : 'Free'}</dd></div>}
         <div className="grand"><dt>Total <small>(incl. taxes)</small></dt><dd>{formatINR(Number(order.grand_total))}</dd></div>
       </dl>
       <div className="order-cols">

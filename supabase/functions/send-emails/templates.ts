@@ -98,7 +98,9 @@ function summary(o: Order): string {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px;">
       ${line('Subtotal', rupees(o.subtotal))}
       ${o.discount > 0 ? line(`Discount${o.coupon ? ` (${esc(o.coupon)})` : ''}`, '−' + rupees(o.discount)) : ''}
-      ${line('Shipping', o.shipping > 0 ? rupees(o.shipping) : 'Free')}
+      ${o.method === 'cod' && o.shipping > 0
+        ? line('Shipping', 'Free') + line('Cash on Delivery fee', rupees(o.shipping))
+        : line('Shipping', o.shipping > 0 ? rupees(o.shipping) : 'Free')}
       ${line('Total', rupees(o.total), true)}
       ${line('Payment', o.method === 'cod' ? 'Cash on Delivery' : 'Paid online')}
     </table>`);

@@ -29,12 +29,12 @@ insert into public.cart_items (cart_id, variant_id, quantity)
   select id, '22222222-0000-0000-0000-000000000001', 2 from public.carts;
 
 select is((public.checkout_quote() ->> 'subtotal')::numeric, 2000::numeric, 'quote: subtotal comes from database prices');
-select is((public.checkout_quote() ->> 'shipping')::numeric, 99::numeric, 'quote: shipping charged below the free threshold');
+select is((public.checkout_quote() ->> 'shipping')::numeric, 0::numeric, 'quote: shipping is free (no payment method chosen yet)');
 select is((public.checkout_quote('ten') ->> 'discount')::numeric, 150::numeric, 'quote: percentage discount is capped, code is case-insensitive');
 select is(public.checkout_quote('BIG') ->> 'coupon_error', 'Spend ₹9000 or more to use this code.', 'quote: minimum order enforced');
 select is(public.checkout_quote('NOPE') ->> 'coupon_error', 'This code is not valid.', 'quote: unknown code');
 update public.cart_items set quantity = 3;
-select is((public.checkout_quote() ->> 'shipping')::numeric, 0::numeric, 'quote: free shipping at the threshold');
+select is((public.checkout_quote() ->> 'cod_fee')::numeric, 150::numeric, 'quote: tells the checkout page the Cash on Delivery fee');
 update public.cart_items set quantity = 4;
 select throws_ok($$select public.place_order('33333333-0000-0000-0000-000000000001', 'cod')$$, 'P0001', 'CART_CHANGED', 'cannot order more than is in stock');
 update public.cart_items set quantity = 2;
@@ -43,7 +43,7 @@ select throws_ok($$select public.place_order('33333333-0000-0000-0000-0000000000
 
 -- Place the order with a coupon
 select is(public.place_order('33333333-0000-0000-0000-000000000001', 'cod', 'TEN', '44444444-0000-0000-0000-000000000001') ->> 'already_placed', 'false', 'order is placed');
-select is((select grand_total from public.orders), 1949::numeric, 'order total = 2000 - 150 discount + 99 shipping');
+select is((select grand_total || '/' || shipping_fee from public.orders), '2000.00/150.00', 'COD order total = 2000 - 150 discount + 150 COD fee');
 select is((select count(*)::int from public.order_items where product_name = 'Shop Shirt' and unit_price = 1000 and quantity = 2), 1, 'order item keeps a price snapshot');
 select is((select count(*)::int from public.cart_items), 0, 'cart is emptied');
 select is(public.place_order('33333333-0000-0000-0000-000000000001', 'cod', 'TEN', '44444444-0000-0000-0000-000000000001') ->> 'already_placed', 'true', 'a repeated request returns the same order');
@@ -61,7 +61,7 @@ insert into public.carts default values;
 insert into public.cart_items (cart_id, variant_id, quantity) select id, '22222222-0000-0000-0000-000000000001', 2 from public.carts;
 select throws_ok($$select public.place_order('33333333-0000-0000-0000-000000000002', 'cod')$$, 'P0001', 'CART_CHANGED', 'reserved units cannot be oversold');
 select is((select count(*)::int from public.orders), 0, 'a customer cannot see other customers'' orders');
-select results_eq($$with u as (update public.store_settings set shipping_fee = 0 returning 1) select count(*)::int from u$$, array[0], 'customer cannot change settings');
+select results_eq($$with u as (update public.store_settings set cod_fee = 0 returning 1) select count(*)::int from u$$, array[0], 'customer cannot change settings');
 
 -- Staff move Alice's order along
 reset role;
@@ -91,7 +91,7 @@ select is((select status::text from public.payments where order_id = '55555555-0
 -- Admin settings
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-0000000000a1", "role": "authenticated"}';
-select lives_ok($$update public.store_settings set shipping_fee = 120$$, 'admin can change settings');
+select lives_ok($$update public.store_settings set cod_fee = 120$$, 'admin can change settings');
 
 select * from finish();
 rollback;

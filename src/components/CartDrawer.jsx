@@ -8,8 +8,8 @@ import { Link } from '../router.jsx';
 import { useEscape, useScrollLock } from '../hooks.js';
 
 export default function CartDrawer() {
-  const { open, setOpen, lines, subtotal, discount, total, code, remaining, progress, count, setQty, removeItem, applyCode, clearCode } = useCart();
-  const { freeShippingThreshold: FREE_SHIPPING_THRESHOLD, codEnabled, onlineEnabled } = useSettings();
+  const { open, setOpen, lines, subtotal, discount, total, code, count, setQty, removeItem, applyCode, clearCode } = useCart();
+  const { codFee, codEnabled, onlineEnabled } = useSettings();
   const [input, setInput] = useState('');
   const [msg, setMsg] = useState(null);
   const close = () => setOpen(false);
@@ -33,14 +33,7 @@ export default function CartDrawer() {
         </div>
 
         <div className="ship-bar">
-          <p>
-            {remaining > 0
-              ? <>Add <strong>{formatINR(remaining)}</strong> more to unlock Free Express Shipping</>
-              : <><Icon name="check" size={16} /> You’ve unlocked <strong>Free Express Shipping</strong></>}
-          </p>
-          <div className="track" role="progressbar" aria-valuemin={0} aria-valuemax={FREE_SHIPPING_THRESHOLD} aria-valuenow={Math.min(total, FREE_SHIPPING_THRESHOLD)}>
-            <span style={{ width: `${progress * 100}%` }} />
-          </div>
+          <p><Icon name="check" size={16} /> <strong>Free shipping</strong> on prepaid orders{codEnabled && codFee > 0 && <> · Cash on Delivery {formatINR(codFee)} extra</>}</p>
         </div>
 
         <div className="drawer-body">
@@ -92,7 +85,7 @@ export default function CartDrawer() {
               {discount > 0 && (
                 <div className="disc"><dt>Discount ({code}) <button className="link-btn" onClick={clearCode}>remove</button></dt><dd>−{formatINR(discount)}</dd></div>
               )}
-              <div><dt>Shipping</dt><dd>{remaining > 0 ? 'Calculated at checkout' : 'Free'}</dd></div>
+              <div><dt>Shipping</dt><dd>{codEnabled && codFee > 0 ? `Free if prepaid · COD +${formatINR(codFee)}` : 'Free'}</dd></div>
               <div className="grand"><dt>Total <small>(incl. taxes)</small></dt><dd>{formatINR(total)}</dd></div>
             </dl>
             <Link to="/checkout" className="btn btn-primary btn-block" onClick={close}>Proceed to Checkout</Link>

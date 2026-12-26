@@ -25,8 +25,8 @@ describe('coupon form', () => {
 });
 
 describe('shop settings form', () => {
-  const s = (over: Record<string, unknown> = {}) => settingsSchema.safeParse({ freeShippingThreshold: '2999', shippingFee: '99', codEnabled: true, onlineEnabled: false, ...over });
+  const s = (over: Record<string, unknown> = {}) => settingsSchema.safeParse({ codFee: '150', codEnabled: true, onlineEnabled: false, ...over });
   it('accepts the current settings', () => expect(s().success).toBe(true));
-  it('refuses a negative delivery charge', () => expect(s({ shippingFee: '-5' }).success).toBe(false));
-  it('refuses text instead of a number', () => expect(s({ shippingFee: 'abc' }).success).toBe(false));
+  it('refuses a negative delivery charge', () => expect(s({ codFee: '-5' }).success).toBe(false));
+  it('refuses text instead of a number', () => expect(s({ codFee: 'abc' }).success).toBe(false));
 });
